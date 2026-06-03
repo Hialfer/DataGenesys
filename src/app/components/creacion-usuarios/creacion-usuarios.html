@@ -1,0 +1,84 @@
+<div class="creacion-usuarios-container">
+  <h3>Crear usuarios con usuario espejo</h3>
+  <p>Agrega un nuevo usuario y su espejo para copiar los mismos permisos, roles, colas y grupos.</p>
+
+  <div class="formulario-individual">
+    <h4>Creación individual</h4>
+    <label>
+      Nombre del usuario:
+      <input type="text" [(ngModel)]="name" placeholder="Ej. Juan Pérez" />
+    </label>
+
+    <label>
+      Correo del usuario:
+      <input type="email" [(ngModel)]="email" placeholder="Ej. juan@dominio.com" />
+    </label>
+
+    <label>
+      Nombre del usuario espejo:
+      <input type="text" [(ngModel)]="mirrorName" placeholder="Ej. Espejo Juan" />
+    </label>
+
+    <label>
+      Correo del usuario espejo:
+      <input type="email" [(ngModel)]="mirrorEmail" placeholder="Ej. espejo@dominio.com" />
+    </label>
+
+    <button (click)="crearIndividual()" [disabled]="creando">
+      {{ creando ? 'Creando...' : 'Crear usuario con espejo' }}
+    </button>
+
+    <div *ngIf="mensaje" class="mensaje">
+      {{ mensaje }}
+    </div>
+  </div>
+
+  <div class="formulario-masivo">
+    <h4>Creación masiva</h4>
+    <p>Sube un archivo Excel o CSV con columnas: <strong>name, email, mirrorName, mirrorEmail</strong>.</p>
+
+    <label>
+      Archivo:
+      <input type="file" accept=".xls,.xlsx,.csv" (change)="onBulkFileSelected($event)" [disabled]="creandoMasivo || creando" />
+    </label>
+
+    <div *ngIf="bulkFileName" class="bulk-info">
+      Archivo: {{ bulkFileName }} — filas detectadas: {{ bulkItems.length }}
+    </div>
+
+    <button (click)="crearMasivo()" [disabled]="creandoMasivo || !bulkItems.length">
+      {{ creandoMasivo ? 'Procesando masivo...' : 'Crear usuarios masivos' }}
+    </button>
+
+    <div *ngIf="bulkMensaje" class="mensaje">
+      {{ bulkMensaje }}
+    </div>
+
+    <div *ngIf="bulkItems.length" class="bulk-preview">
+      <table>
+        <thead>
+          <tr>
+            <th>Fila</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Espejo</th>
+            <th>Correo espejo</th>
+            <th>Estado</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of bulkItems">
+            <td>{{ item.row }}</td>
+            <td>{{ item.name || 'N/A' }}</td>
+            <td>{{ item.email || 'N/A' }}</td>
+            <td>{{ item.mirrorName || 'N/A' }}</td>
+            <td>{{ item.mirrorEmail || 'N/A' }}</td>
+            <td>{{ item.status || 'Pendiente' }}</td>
+            <td>{{ item.error || '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

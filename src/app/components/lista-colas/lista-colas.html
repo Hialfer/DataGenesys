@@ -1,0 +1,30 @@
+<button (click)="cargarColas()" [disabled]="cargando">Consultar Colas de Genesys</button>
+<button (click)="cancelarOClearColas()">{{ cargando ? 'Cancelar' : 'Limpiar' }}</button>
+<button *ngIf="colas.length > 0" (click)="descargarCSV()">Descargar Reporte CSV</button>
+
+<div *ngIf="cargando">Buscando información de la organización...</div>
+
+<div *ngIf="colas.length > 0" class="cola-meta" style="margin: 12px 0; font-size: 14px; color: #4a5568;">
+  <strong>Total de colas:</strong> {{ totalColas }} · <strong>Mostrando:</strong> {{ currentRange }}
+</div>
+
+<table *ngIf="colas.length > 0">
+  <thead>
+    <tr>
+      <th>Nombre de la Cola</th>
+      <th>ID de la Cola</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let cola of pagedColas">
+      <td>{{ cola.name }}</td>
+      <td>{{ cola.id }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<div *ngIf="totalPages > 1" class="paginacion-colas" style="display:flex; align-items:center; gap:10px; margin-top:14px;">
+  <button (click)="previousPage()" [disabled]="currentPage === 1">Anterior</button>
+  <span>Página {{ currentPage }} de {{ totalPages }}</span>
+  <button (click)="nextPage()" [disabled]="currentPage === totalPages">Siguiente</button>
+</div>

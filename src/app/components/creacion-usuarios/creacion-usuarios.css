@@ -1,0 +1,46 @@
+.creacion-usuarios-container {
+  padding: 16px;
+}
+
+.creacion-usuarios-container label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.creacion-usuarios-container input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  box-sizing: border-box;
+}
+
+.creacion-usuarios-container button {
+  margin-top: 10px;
+}
+
+.bulk-preview {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.bulk-preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bulk-preview th,
+.bulk-preview td {
+  border: 1px solid #ddd;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.bulk-info {
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.mensaje {
+  margin-top: 12px;
+  color: #2d3748;
+}

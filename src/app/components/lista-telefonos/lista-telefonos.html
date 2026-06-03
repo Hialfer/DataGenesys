@@ -1,0 +1,33 @@
+<div class="modulo-container" *ngIf="genesysService.isAutenticado()">
+  <h3>Auditoría de Teléfonos WebRTC</h3>
+  <div class="acciones">
+    <button (click)="consultar()" class="btn-secundario" [disabled]="cargando">
+      {{ cargando ? 'Consultando...' : 'Cargar Teléfonos WebRTC' }}
+    </button>
+    <button (click)="cancelarOClearTelefonos()" class="btn-cancelar">
+      {{ cargando ? 'Cancelar' : 'Limpiar' }}
+    </button>
+    <button (click)="descargarCSV()" class="btn-success" *ngIf="telefonos.length > 0">
+      📥 Exportar telefonos_webrtc.csv
+    </button>
+  </div>
+
+  <div class="tabla-scroll" *ngIf="telefonos.length > 0">
+    <table class="tabla-datos">
+      <thead>
+        <tr>
+          <th>Nombre del Teléfono</th>
+          <th>Asignado a (Usuario)</th>
+          <th>Site</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let tel of telefonos">
+          <td>{{ tel.name }}</td>
+          <td><span class="badge-user">{{ tel.resolvedAssignedUser || tel.assignedUser }}</span></td>
+          <td><span class="badge-site">{{ tel.resolvedSiteName || tel.siteName }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
