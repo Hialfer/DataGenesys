@@ -1,1 +1,44 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: dark;
+  --bg-base: #071824;
+  --bg-surface: rgba(4, 12, 25, 0.96);
+  --bg-panel: rgba(8, 20, 36, 0.94);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #e8f7ff;
+  --muted: #9ab5d6;
+  --accent: #00bcd4;
+  --accent-soft: rgba(0, 188, 212, 0.14);
+  --accent-strong: #4dd0e1;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  color: var(--text);
+  background-image:
+    radial-gradient(circle at top left, rgba(0, 188, 212, 0.18), transparent 28%),
+    linear-gradient(180deg, #071824 0%, #0b2036 45%, #081428 100%),
+    url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-blend-mode: soft-light, normal;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+

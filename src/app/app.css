@@ -1,80 +1,162 @@
+:root {
+  /* Paleta mejorada para mayor contraste */
+  --bg-body: #05070a;         /* Fondo principal muy oscuro */
+  --bg-panel: #0d1117;        /* Paneles de fondo */
+  --bg-card: #161b22;         /* Tarjetas/Contenido */
+  
+  --text-main: #f0f6fc;       /* Blanco brillante para lectura */
+  --text-muted: #8b949e;      /* Gris para contraste */
+  
+  --accent: #58a6ff;          /* Azul vibrante (mejor que cian para lectura) */
+  --border: #30363d;          /* Borde más sólido y visible */
+  
+  --font-main: 'Inter', -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  margin: 0;
+  font-family: var(--font-main);
+}
+
+header {
+  background: var(--bg-panel);
+  border-bottom: 2px solid var(--accent); /* Línea distintiva en el header */
+  padding: 24px;
+  text-align: center;
+}
+
 .app-layout {
-  padding: 20px;
-  font-family: sans-serif;
-  max-width: 1300px;
-  margin: 0 auto;
+  padding: 30px;
+  max-width: 1360px;
+  margin: 24px auto;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 24px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 24px;
 }
 
 .process-layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 20px;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
 }
 
 .process-menu {
-  background: #f8f9fa;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
   padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.process-menu h2 {
-  margin: 0 0 10px;
-  font-size: 18px;
-}
-
-.connection-note {
-  margin: 0 0 12px;
-  color: #4a5568;
-  font-size: 13px;
 }
 
 .menu-item {
   background: transparent;
-  border: 1px solid #cbd5e1;
+  border: 1px solid transparent;
+  color: var(--text-main);
+  padding: 12px 16px;
   border-radius: 8px;
-  padding: 12px 14px;
-  font-size: 14px;
+  width: 100%;
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: all 0.2s;
+  font-size: 0.95rem;
 }
 
-.menu-item:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.menu-item:hover {
+  background: #1f242c;
+  border-color: #3b424d;
 }
 
-.menu-item:hover,
 .menu-item.active {
-  background: #edf2f7;
-  border-color: #a0aec0;
+  background: rgba(88, 166, 255, 0.15);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .process-content {
-  min-height: 360px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  color: var(--text-main);
 }
 
-.process-instructions {
-  max-width: 900px;
+.footer-logo {
+  background: #1f242c; /* Logo más sobrio */
+  color: var(--accent);
+  border: 1px solid var(--border);
 }
 
-.process-instructions h2 {
-  margin-top: 0;
+.app-footer {
+  padding: 30px;
+  max-width: 1360px;
+  margin: 24px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  
 }
 
-@media (max-width: 900px) {
-  .process-layout {
-    grid-template-columns: 1fr;
-  }
+/* --- Footer Mejorado --- */
+.app-footer {
+  margin: 40px auto;
+  max-width: 1360px;
+  padding: 40px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.footer-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 30px;
+}
+
+.footer-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-support {
+  font-weight: 800;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font-size: 0.75rem;
+}
+
+.footer-title {
+  color: var(--text-main);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.footer-link {
+  color: var(--accent);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.footer-link:hover {
+  filter: brightness(1.2);
+  text-decoration: underline;
+}
+
+.footer-contact a {
+  color: var(--accent);
+  text-decoration: none;
 }

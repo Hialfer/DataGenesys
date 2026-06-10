@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import Swal from 'sweetalert2';
 import { GenesysService } from '../../services/genesys';
-import { ORGANIZACIONES, Organizacion } from '../../config/organizaciones';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-autenticacion',
@@ -12,109 +12,118 @@ import { ORGANIZACIONES, Organizacion } from '../../config/organizaciones';
   templateUrl: './autenticacion.html',
   styleUrls: ['./autenticacion.css']
 })
-export class AutenticacionComponent {
-  listaOrganizaciones = ORGANIZACIONES; // Trae la lista completa del archivo config
-  orgSeleccionada: Organizacion | null = null;
-  selectedRegionLabel: string | null = null;
-  selectedHost: string | null = null;
-  
+export class AutenticacionComponent implements OnInit {
+  @ViewChild('fileInput') fileInput!: ElementRef;
+  orgSeleccionada: any = { nombre: '', clientId: '', clientSecret: '', region: '' };
   cargando: boolean = false;
-  tokenGenerado: boolean = false;
-  debugMessages: string[] = [];
+  conectado: boolean = false;
 
-  constructor(private genesysService: GenesysService) {}
+  constructor(private genesys: GenesysService, private http: HttpClient) {}
 
-  private addDebugMessage(message: string): void {
-    this.debugMessages.push(message);
-    console.log(message);
-  }
-
-  private labelForHost(host: string): string {
-    switch (host) {
-      case 'login.mypurecloud.com':
-        return 'US East (Virginia)';
-      case 'login.usw2.purecloud.com':
-        return 'US West (Oregon)';
-      case 'login.mypurecloud.de':
-        return 'EU (Frankfurt)';
-      default:
-        return host;
+  ngOnInit() {
+    const sesion = localStorage.getItem('genesys_session');
+    if (sesion) {
+      const data = JSON.parse(sesion);
+      this.orgSeleccionada = data;
+      this.conectado = true;
+      this.genesys.setSession(data.token, data.region);
     }
   }
 
-  private hostForRegion(region: string | undefined): string | null {
-    if (!region) {
-      return null;
-    }
-
-    switch (region) {
-      case 'US East (Virginia)':
-        return 'login.mypurecloud.com';
-      case 'US West (Oregon)':
-        return 'login.usw2.purecloud.com';
-      case 'EU (Frankfurt)':
-        return 'login.mypurecloud.de';
-      default:
-        return null;
-    }
-  }
-
-  onOrganizacionChange(): void {
-    if (!this.orgSeleccionada) {
-      this.selectedRegionLabel = null;
-      this.selectedHost = null;
+  ejecutarProceso(proceso: string) {
+    if (!this.conectado) {
+      Swal.fire('Atención', 'Primero debes conectarte a Genesys Cloud.', 'warning');
       return;
     }
-
-    this.selectedRegionLabel = this.orgSeleccionada.region ?? (this.orgSeleccionada.host ? this.labelForHost(this.orgSeleccionada.host) : null);
-    this.selectedHost = this.orgSeleccionada.host ?? this.hostForRegion(this.orgSeleccionada.region ?? undefined);
+    console.log('Proceso solicitado:', proceso);
   }
 
-  conectar() {
-    if (!this.orgSeleccionada) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Falta organización',
-        text: 'Por favor selecciona una organización.'
-      });
-      return;
-    }
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e: any) => this.parseTextConfig(e.target.result);
+    reader.readAsText(file);
+  }
 
-    if (!this.selectedHost) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Host no determinado',
-        text: 'No se pudo determinar la región/host para esta organización. Revisa la configuración.'
-      });
-      return;
-    }
-
-    this.cargando = true;
-    const requestedHost = this.selectedHost;
-
-    this.addDebugMessage(`Autenticacion: enviar token request host=${requestedHost} org=${this.orgSeleccionada.nombre}`);
-    this.addDebugMessage(`ClientId=${this.orgSeleccionada.clientId}`);
-
-    this.genesysService.solicitarTokenDinamico(
-      requestedHost,
-      this.orgSeleccionada
-    ).subscribe({
-      next: (res) => {
-        this.genesysService.setAuthData(res.access_token, requestedHost);
-        this.tokenGenerado = true;
-        this.cargando = false;
-      },
-      error: (err) => {
-        const details = `Error al obtener token: status=${err.status ?? 'N/A'} message=${err.message ?? 'N/A'} body=${JSON.stringify(err.error ?? err)}`;
-        console.error(details, err);
-        this.addDebugMessage(details);
-        Swal.fire({
-          icon: 'error',
-          title: 'Error de autenticación',
-          text: 'Revisa la consola y el área de depuración.'
-        });
-        this.cargando = false;
-      }
+  private parseTextConfig(text: string) {
+    const config: any = {};
+    text.split('\n').forEach(line => {
+      const [key, ...val] = line.split('=');
+      if (key) config[key.trim()] = val.join('=').trim();
     });
+
+    if (config.clientId && config.clientSecret && config.region) {
+      this.orgSeleccionada.nombre = config.nombre || 'Organización';
+      this.orgSeleccionada.clientId = config.clientId;
+      this.orgSeleccionada.clientSecret = config.clientSecret;
+      this.orgSeleccionada.region = config.region;
+      this.intentarAutenticacionAutomatica();
+    } else {
+      Swal.fire('Error', 'El archivo debe incluir clientId, clientSecret y region.', 'error');
+    }
   }
+
+  private intentarAutenticacionAutomatica() {
+  this.cargando = true;
+
+  // Llamada a TU backend en lugar de a Genesys directamente
+  this.http.post('http://localhost:3001/api/autenticar', {
+    clientId: this.orgSeleccionada.clientId,
+    clientSecret: this.orgSeleccionada.clientSecret,
+    region: this.orgSeleccionada.region
+  }).subscribe({
+    next: (res: any) => {
+      this.cargando = false;
+      this.conectado = true;
+      localStorage.setItem('genesys_session', JSON.stringify({ ...this.orgSeleccionada, token: res.access_token }));
+      this.genesys.setSession(res.access_token, this.orgSeleccionada.region); 
+      Swal.fire('¡Conectado!', `Región: ${this.orgSeleccionada.region}`, 'success');
+    },
+    error: (err) => {
+      this.cargando = false;
+      console.error('Error de autenticación:', err);
+      Swal.fire('Error', 'No se pudo conectar. Verifica credenciales.', 'error');
+    }
+  });
+}
+
+  cerrarSesion() {
+    localStorage.removeItem('genesys_session');
+    this.genesys.setSession('', '');
+    this.conectado = false;
+    this.orgSeleccionada = { nombre: '', clientId: '', clientSecret: '', region: '' };
+    if (this.fileInput) this.fileInput.nativeElement.value = '';
+    Swal.fire('Sesión cerrada', 'El sistema ha sido reiniciado.', 'info');
+  }
+
+  descargarPlantilla() {
+  const instrucciones = `# =========================================================================
+# INSTRUCCIONES DE CONFIGURACIÓN DE GENESYS CLOUD
+# =========================================================================
+# 1. Acceda a su cuenta de Genesys Cloud como Administrador.
+# 2. Vaya a: Admin > Integrations > OAuth.
+# 3. Cree un nuevo cliente o utilice uno existente:
+#    - "Grant Type": Debe seleccionar "Client Credentials".
+#    - "Roles": Asegúrese de asignar los permisos necesarios.
+# 4. Copie el "Client ID" y el "Client Secret" en los campos de abajo.
+# 5. La región coloca la que cooresponda a tu Organización, ejemplo:mypurecloud.com.
+# 6. Guarde el archivo y cárguelo en la aplicación.
+# =========================================================================
+
+nombre=Mi Organización
+clientId=YOUR_CLIENT
+clientSecret=YOUR_SECRET
+region=your_region`;
+
+  const blob = new Blob([instrucciones], { type: 'text/plain' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'configuracion_genesys.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.URL.revokeObjectURL(url);
+}
 }

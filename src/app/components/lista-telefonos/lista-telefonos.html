@@ -1,5 +1,6 @@
 <div class="modulo-container" *ngIf="genesysService.isAutenticado()">
   <h3>Auditoría de Teléfonos WebRTC</h3>
+  
   <div class="acciones">
     <button (click)="consultar()" class="btn-secundario" [disabled]="cargando">
       {{ cargando ? 'Consultando...' : 'Cargar Teléfonos WebRTC' }}
@@ -8,8 +9,12 @@
       {{ cargando ? 'Cancelar' : 'Limpiar' }}
     </button>
     <button (click)="descargarCSV()" class="btn-success" *ngIf="telefonos.length > 0">
-      📥 Exportar telefonos_webrtc.csv
+      📥 Exportar CSV
     </button>
+  </div>
+
+  <div class="contador-registros" *ngIf="telefonos.length > 0">
+    <strong>Total de teléfonos encontrados:</strong> {{ telefonos.length }}
   </div>
 
   <div class="tabla-scroll" *ngIf="telefonos.length > 0">
@@ -22,12 +27,18 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let tel of telefonos">
+        <tr *ngFor="let tel of telefonosPaginados">
           <td>{{ tel.name }}</td>
           <td><span class="badge-user">{{ tel.resolvedAssignedUser || tel.assignedUser }}</span></td>
           <td><span class="badge-site">{{ tel.resolvedSiteName || tel.siteName }}</span></td>
         </tr>
       </tbody>
     </table>
+
+    <div class="paginacion" *ngIf="totalPaginas > 1">
+      <button [disabled]="paginaActual === 1" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
+      <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+      <button [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
+    </div>
   </div>
 </div>

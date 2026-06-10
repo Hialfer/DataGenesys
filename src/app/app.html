@@ -1,4 +1,4 @@
-<header style="background: #2c3e50; color: white; padding: 15px 20px; font-family: sans-serif; text-align: center;">
+<header>
   <h1 style="margin: 0; font-size: 24px;">📊 DataGenesys Platform — Auditoría de Canales</h1>
 </header>
 
@@ -23,14 +23,29 @@
       <button class="menu-item" [class.active]="selectedProcess === 'usuarios'" (click)="selectProcess('usuarios')" [disabled]="!canSelectTelefonos">
         Crear usuarios con espejo
       </button>
+      <button class="menu-item" [class.active]="selectedProcess === 'terminator'" (click)="selectProcess('terminator')" [disabled]="!canSelectTelefonos">
+        Terminar interacciones
+      </button>
+      <button class="menu-item" [class.active]="selectedProcess === 'calidad'" (click)="selectProcess('calidad')" [disabled]="!canSelectTelefonos">
+        Reporte operativo
+      </button>
+      <button class="menu-item" [class.active]="selectedProcess === 'flujos'" (click)="selectProcess('flujos')" [disabled]="!canSelectTelefonos">
+        Exportador de Flujos
+      </button>
     </aside>
 
     <section class="process-content">
+      
       <div *ngIf="!genesysService.isAutenticado()" class="process-instructions">
-        <h2>Genera token</h2>
-        <p>Los procesos están visibles pero inactivos. Debes generar el token desde el panel de autenticación para que empiecen a reaccionar.</p>
+        <h2>Conéctate</h2>
+        <p>Los procesos están visibles pero inactivos. Debes seleccionar una Organización para activarlos.</p>
       </div>
-
+      
+      <div *ngIf="genesysService.isAutenticado() && !selectedProcess" class="process-instructions">
+        <h2>¡Conectado con éxito!</h2>
+        <p>Por favor, selecciona un proceso para comenzar a operar.</p>
+      </div>
+      
       <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'colas' && canSelectColas" class="process-instructions">
         <h2>Consultar Colas</h2>
         <p>Este proceso carga las colas activas desde Genesys Cloud y permite descargar un reporte CSV.</p>
@@ -54,8 +69,58 @@
         <p>Agrega usuarios nuevos y sus usuarios espejo para replicar permisos, roles, colas y grupos.</p>
         <app-creacion-usuarios></app-creacion-usuarios>
       </div>
+
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'terminator' && canSelectTelefonos" class="process-instructions">
+        <h2>Terminar interacciones</h2>
+        <p style="margin-bottom: 20px;">Desconecta interacciones individuales o masivas desde Genesys Cloud.</p>
+        <app-interaction-terminator></app-interaction-terminator>
+      </div>
+
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'calidad' && canSelectTelefonos" class="process-instructions">
+        <h2>Reporte operativo</h2>
+        <p>Genera reportes detallados sobre la calidad de las interacciones en Genesys Cloud.</p>
+        <app-reporte-operativo></app-reporte-operativo>
+      </div>
+
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'flujos' && canSelectTelefonos" class="process-instructions">
+        <h2>Exportador de Flujos</h2>
+        <p>Descarga la configuración JSON de todos los flujos disponibles en la organización.</p>
+        <app-exportador-flujos></app-exportador-flujos>
+      </div>
+
     </section>
   </section>
 </main>
+
+<footer class="app-footer">
+  <div class="footer-content">
+    <div class="footer-block">
+      <span class="footer-support">Soporte técnico</span>
+      <span class="footer-title">DataGenesys Platform</span>
+      <p>Soluciones de auditoría y gestión optimizada para Genesys Cloud.</p>
+    </div>
+    <div class="footer-block">
+      <span class="footer-title">Desarrollado por</span>
+      <span>Hialmar Abjunta · ESMT</span>
+      <span>Genesys Cloud · Claro Colombia</span>
+      <span style="font-size: 0.8rem; margin-top: 5px;">Fecha: {{ currentDate }}</span>
+    </div>
+    <div class="footer-block footer-contact">
+      <span class="footer-title">Contacto</span>
+      <span>📍 Bogotá, Colombia</span>
+      <span>📞 +57 312 345 6789</span>
+      <span>🌐 <a href="https://www.esmt.com.co" target="_blank">www.esmt.com.co</a></span>
+    </div>
+    <div class="footer-block footer-social">
+      <span class="footer-title">Conecta</span>
+      <a class="footer-link" href="https://wa.me/573123456789" target="_blank" rel="noreferrer">
+        <span>📱</span> WhatsApp
+      </a>
+      <a class="footer-link" href="https://www.linkedin.com/in/hialmar-abjunta" target="_blank" rel="noreferrer">
+        <span>🔗</span> LinkedIn
+      </a>
+    </div>
+  </div>
+</footer>
 
 <router-outlet></router-outlet>

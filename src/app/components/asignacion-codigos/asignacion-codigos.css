@@ -1,18 +1,18 @@
 .asignacion-codigos-container {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-
-.asignacion-codigos-container .acciones {
-  display: flex;
-  gap: 10px;
+  gap: 16px;
+  padding: 24px;
+  /* Usamos las variables de tu tema Dark */
+  background: var(--bg-card); 
+  border: 1px solid var(--border);
+  border-radius: 24px;
 }
 
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   margin-top: 12px;
 }
 
@@ -20,38 +20,54 @@
   display: flex;
   flex-direction: column;
   font-size: 14px;
-  color: #2d3748;
+  /* Color de texto contrastante para fondos oscuros */
+  color: var(--text-main); 
+  font-weight: 500;
 }
 
 .formulario select,
 .formulario input {
-  margin-top: 6px;
-  padding: 10px 12px;
+  margin-top: 8px;
+  padding: 12px 14px;
   font-size: 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #f8fafc;
+  /* Fondo oscuro para los inputs */
+  background: #0d1117; 
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.formulario select:focus,
+.formulario input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* IMPORTANTE: Estilo para las opciones */
+.formulario select option {
+  background: #161b22; /* Fondo oscuro para las opciones */
+  color: #ffffff;      /* Texto blanco para las opciones */
+  padding: 10px;
 }
 
 button {
   border: none;
-  background: #3498db;
-  color: white;
-  padding: 10px 18px;
-  border-radius: 8px;
+  background: var(--accent); /* Usamos tu color de acento */
+  color: #000;              /* Texto oscuro sobre el acento si es muy claro, o blanco si es oscuro */
+  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: background 0.2s;
-}
-
-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mensaje {
-  padding: 12px;
-  border-radius: 8px;
-  background: #edf2f7;
-  color: #2d3748;
-  border: 1px solid #cbd5e1;
+  padding: 14px;
+  border-radius: 14px;
+  /* Fondo sutil para que el mensaje resalte */
+  background: rgba(255, 255, 255, 0.05); 
+  color: var(--text-main);
+  border: 1px solid var(--border);
 }

@@ -1,84 +1,28 @@
 <div class="asignacion-codigos-container">
-  <h3>Asignación de códigos de conclusión</h3>
-  <p>Selecciona la cola a la que quieras asignar el código de conclusión y proporciona el ID del código.</p>
-
-  <div class="acciones">
-    <button (click)="cargarColas()" [disabled]="cargandoColas || asignando">
-      {{ cargandoColas ? 'Cargando colas...' : 'Cargar colas disponibles' }}
-    </button>
-  </div>
-
-  <div *ngIf="colas.length > 0" class="formulario">
-    <label>
-      Cola:
-      <select [(ngModel)]="queueId">
-        <option [ngValue]="null" disabled selected>-- Selecciona una cola --</option>
-        <option *ngFor="let cola of colas" [ngValue]="cola.id">{{ cola.name || cola.id }}</option>
-      </select>
-    </label>
-
-    <label>
-      ID de código de conclusión:
-      <input type="text" [(ngModel)]="codeId" placeholder="Ej. 12345" />
-    </label>
-
-    <button (click)="asignarCodigo()" [disabled]="asignando || !queueId || !codeId">
-      {{ asignando ? 'Asignando...' : 'Asignar código a la cola' }}
-    </button>
-    <button *ngIf="asignando" (click)="cancelarAsignacion()" class="btn-cancelar">
-      Cancelar
-    </button>
-  </div>
-
-  <div *ngIf="mensaje" class="mensaje">
-    {{ mensaje }}
-  </div>
-
-  <div class="asignacion-masiva">
-    <h4>Asignación masiva vía Excel/CSV</h4>
-    <p>Sube un archivo con columnas <strong>queueId</strong> y <strong>wrapUpCodeId</strong>. También se aceptan nombres de columna similares como <strong>colaId</strong>, <strong>codeId</strong> o <strong>codigo</strong>.</p>
-
-    <label>
-      Archivo:
-      <input type="file" accept=".xls,.xlsx,.csv" (change)="onBulkFileSelected($event)" [disabled]="asignandoMasivo || asignando" />
-    </label>
-
-    <div *ngIf="bulkFileName" class="bulk-info">
-      Archivo: {{ bulkFileName }} — Filas detectadas: {{ bulkAssignments.length }}
+  <section class="gestion-codigos">
+    <h3>Gestión de Códigos de Conclusión</h3>
+    
+    <div class="form-group">
+      <input [(ngModel)]="nuevoCodigoNombre" placeholder="Nombre del nuevo código">
+      <button (click)="gestionarCreacionCodigo()">Crear código</button>
     </div>
 
-    <button (click)="asignarMasivo()" [disabled]="asignandoMasivo || !bulkAssignments.length">
-      {{ asignandoMasivo ? 'Asignando masivo...' : 'Procesar asignación masiva' }}
-    </button>
-    <button *ngIf="asignandoMasivo" (click)="cancelarAsignacionMasiva()" class="btn-cancelar">
-      Cancelar masivo
-    </button>
-
-    <div *ngIf="bulkMensaje" class="mensaje">
-      {{ bulkMensaje }}
+    <div class="bulk-upload" style="margin-top:20px; padding:15px; border:1px dashed #666;">
+      <p>Carga masiva (Excel con columnas 'name' y 'division'):</p>
+      <input type="file" (change)="onFileChange($event)" accept=".xlsx, .csv">
+      <button (click)="descargarPlantilla()">Descargar Plantilla</button>
+      <button (click)="gestionarCreacionCodigo()" [disabled]="!archivoSeleccionado">Procesar Carga Masiva</button>
     </div>
+  </section>
 
-    <div *ngIf="bulkAssignments.length" class="bulk-preview">
-      <table>
-        <thead>
-          <tr>
-            <th>Fila</th>
-            <th>queueId</th>
-            <th>wrapUpCodeId</th>
-            <th>Estado</th>
-            <th>Error</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of bulkAssignments">
-            <td>{{ item.row }}</td>
-            <td>{{ item.queueId || 'N/A' }}</td>
-            <td>{{ item.wrapUpCodeId || 'N/A' }}</td>
-            <td>{{ item.status || 'Pendiente' }}</td>
-            <td>{{ item.error || '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <hr>
+
+  <h3>Asignación a colas</h3>
+  <div class="formulario">
+    <select [(ngModel)]="queueId" [disabled]="cargandoColas">
+      <option *ngFor="let cola of colas" [ngValue]="cola.id">{{ cola.name || cola.id }}</option>
+    </select>
+    <input [(ngModel)]="codeId" placeholder="ID del código">
+    <button (click)="asignarCodigo()" [disabled]="asignando">Asignar</button>
   </div>
 </div>

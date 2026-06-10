@@ -1,0 +1,240 @@
+.auth-card {
+  background: var(--bg-card); /* Fondo consistente */
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  padding: 28px;
+  color: var(--text-main);
+}
+
+.auth-card h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #ffffff; /* Blanco puro para máxima importancia */
+  border-bottom: 2px solid var(--accent); /* Usamos el color de acento */
+  padding-bottom: 10px;
+  margin-bottom: 22px;
+}
+
+.auth-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-field label {
+  color: var(--text-muted); /* Gris suave para etiquetas */
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.auth-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: #0d1117; /* Fondo oscuro específico para el input */
+  color: var(--text-main);
+  font-size: 0.96rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.auth-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2); /* Sutil halo de acento */
+}
+
+.auth-select option {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.auth-info {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.auth-info strong {
+  color: var(--text-main); /* Resalta sobre el texto mutado */
+}
+
+.auth-button {
+  background: var(--accent); /* Botón con el color principal */
+  color: #000; /* Texto oscuro sobre el acento para alto contraste */
+  border: none;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.auth-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1); /* Efecto de brillo al pasar el ratón */
+}
+
+.auth-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.auth-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #57d98b; /* Verde neón para éxito */
+  font-weight: 700;
+}
+
+.auth-debug {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: 'monospace';
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+
+  .action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.help-icon {
+  cursor: help;
+  font-size: 1.2rem;
+  color: #007bff;
+  border: 1px solid #007bff;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.help-icon:hover {
+  background-color: #007bff;
+  color: white;
+}
+
+.auth-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px; /* Mejora el espacio entre pasos */
+}
+
+.input-group, .file-action-group {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* Espacio entre el input y el botón */
+}
+
+.file-action-group input {
+  flex: 1; /* Permite que el input ocupe el espacio disponible */
+}
+
+.help-icon {
+  cursor: help;
+  font-size: 1.1rem;
+  color: #007bff;
+  margin-left: 5px;
+}
+
+.auth-success {
+  color: #28a745;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.auth-body {
+  display: flex;
+  flex-direction: column;
+  gap: 25px; /* Más aire entre los bloques principales */
+}
+
+.step-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Espacio entre el label y su control */
+}
+
+.file-action-group {
+  display: flex;
+  align-items: center;
+  gap: 15px; /* Espacio lateral entre elementos */
+  flex-wrap: wrap;
+}
+
+.help-icon {
+  cursor: help;
+  font-size: 1.2rem;
+  color: #007bff;
+  transition: transform 0.2s;
+}
+
+.help-icon:hover {
+  transform: scale(1.2); /* Efecto visual al pasar el mouse */
+}
+
+/* Ajuste para el botón y el input */
+button.btn-secondary {
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.auth-success {
+  margin-top: 20px;
+  padding: 10px;
+  background-color: rgba(40, 167, 69, 0.1);
+  border-radius: 4px;
+}
+
+.file-action-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.help-icon {
+  cursor: help;
+  font-size: 1.2em;
+  color: #007bff;
+  transition: transform 0.2s;
+}
+
+.help-icon:hover {
+  transform: scale(1.2);
+}
+
+.auth-success-box {
+  background: #f8f9fa;
+  border: 1px solid #d1e7dd;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+.region-badge {
+  background: #0d6efd;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.8em;
+}
+}

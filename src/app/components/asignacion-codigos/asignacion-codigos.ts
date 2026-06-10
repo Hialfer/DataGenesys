@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
 import { GenesysService } from '../../services/genesys';
 import * as XLSX from 'xlsx';
+import Swal from 'sweetalert2';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-asignacion-codigos',
@@ -12,231 +13,128 @@ import * as XLSX from 'xlsx';
   templateUrl: './asignacion-codigos.html',
   styleUrls: ['./asignacion-codigos.css']
 })
-export class AsignacionCodigosComponent {
+export class AsignacionCodigosComponent implements OnInit {
   colas: any[] = [];
+  nuevoCodigoNombre: string = '';
+  archivoSeleccionado: File | null = null;
+  
   queueId: string | null = null;
   codeId: string = '';
   cargandoColas = false;
   asignando = false;
   mensaje: string | null = null;
 
-  bulkFileName: string | null = null;
-  bulkAssignments: Array<{ queueId: string; wrapUpCodeId: string; status?: string; error?: string; row: number }> = [];
-  asignandoMasivo = false;
-  bulkMensaje: string | null = null;
-  cancelando = false;
-  cancelandoMasivo = false;
-
-  private asignacionSubscription: Subscription | null = null;
-  private bulkAsignacionSubscription: Subscription | null = null;
-  private bulkAsignacionResolver: (() => void) | null = null;
-  private bulkCancelRequested = false;
-
   constructor(public genesysService: GenesysService) {}
+
+  ngOnInit() {
+    this.cargarColas();
+  }
+
+  private mostrarAlerta(icon: 'success' | 'error' | 'info', title: string, text: string) {
+    Swal.fire({ icon, title, text, confirmButtonText: 'Aceptar' });
+  }
 
   cargarColas() {
     this.cargandoColas = true;
-    this.genesysService.obtenerColas().subscribe({
-      next: (res) => {
-        this.colas = res.entities || [];
+    this.genesysService.obtenerTodasLasColas().subscribe({
+      next: (res: any[]) => {
+        this.colas = res;
         this.cargandoColas = false;
-        this.mensaje = `Se cargaron ${this.colas.length} colas disponibles.`;
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
         this.cargandoColas = false;
-        this.mensaje = 'Error al cargar las colas para asignación.';
+        this.mostrarAlerta('error', 'Error', 'No se pudieron cargar las colas.');
       }
     });
   }
+
+  gestionarCreacionCodigo() {
+    if (this.nuevoCodigoNombre) {
+      Swal.fire({
+        title: 'Confirmar',
+        text: `¿Crear el código: ${this.nuevoCodigoNombre}?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, crear'
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          try {
+            await firstValueFrom(this.genesysService.crearCodigoConclusion(this.nuevoCodigoNombre));
+            this.mostrarAlerta('success', 'Éxito', 'Código creado.');
+            this.nuevoCodigoNombre = '';
+          } catch {
+            this.mostrarAlerta('error', 'Error', 'No se pudo crear el código.');
+          }
+        }
+      });
+    } else if (this.archivoSeleccionado) {
+      this.procesarArchivoMasivo(this.archivoSeleccionado);
+    }
+  }
+
+  onFileChange(event: any) {
+    this.archivoSeleccionado = event.target.files[0];
+  }
+
+  private procesarArchivoMasivo(file: File) {
+  const reader = new FileReader();
+
+  reader.onload = (e: any) => {
+    const workbook = XLSX.read(e.target.result, { type: 'binary' });
+    const data: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+
+    // Usamos un contador para saber cuándo termina todo
+    let procesados = 0;
+    let total = data.filter(r => r.name).length;
+
+    data.forEach((row) => {
+      if (row.name) {
+        console.log(`Intentando enviar petición para: ${row.name}`); // <--- DEBUG: Mira esto en consola
+        
+        this.genesysService.crearCodigoConclusion(row.name, row.division).subscribe({
+          next: (res) => {
+            console.log(`Éxito en ${row.name}:`, res);
+            procesados++;
+            this.verificarFin(procesados, total);
+          },
+          error: (err) => {
+            console.error(`Error crítico en ${row.name}:`, err); // <--- DEBUG: Si falla, aquí verás por qué
+            procesados++;
+            this.verificarFin(procesados, total);
+          }
+        });
+      }
+    });
+  };
+  reader.readAsBinaryString(file);
+}
+
+private verificarFin(actual: number, total: number) {
+  if (actual === total) {
+    Swal.close();
+    this.mostrarAlerta('success', 'Finalizado', `Se procesaron ${total} códigos.`);
+  }
+}
 
   asignarCodigo() {
-    if (!this.queueId || !this.codeId) {
-      this.mensaje = 'Selecciona una cola e ingresa el ID del código de conclusión.';
-      return;
-    }
-
-    this.cancelando = false;
+    if (!this.queueId || !this.codeId) return;
     this.asignando = true;
-    this.asignacionSubscription = this.genesysService.asignarCodigoDeConclusionACola(this.queueId, this.codeId)
-      .subscribe({
-        next: () => {
-          this.asignando = false;
-          this.asignacionSubscription = null;
-          this.mensaje = `Código '${this.codeId}' asignado correctamente a la cola seleccionada.`;
-        },
-        error: (err) => {
-          console.error(err);
-          this.asignando = false;
-          this.asignacionSubscription = null;
-          this.mensaje = this.cancelando
-            ? 'Asignación cancelada.'
-            : 'Error al asignar el código de conclusión. Revisa la consola.';
-        }
-      });
-  }
-
-  cancelarAsignacion() {
-    if (!this.asignando) {
-      return;
-    }
-
-    this.cancelando = true;
-    this.asignacionSubscription?.unsubscribe();
-    this.asignacionSubscription = null;
-    this.asignando = false;
-    this.mensaje = 'Asignación cancelada.';
-  }
-
-  onBulkFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (file) {
-      this.loadBulkFile(file);
-    }
-  }
-
-  loadBulkFile(file: File) {
-    this.bulkFileName = file.name;
-    this.bulkAssignments = [];
-    this.bulkMensaje = null;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        let workbook: XLSX.WorkBook;
-        const filename = file.name.toLowerCase();
-        if (filename.endsWith('.csv')) {
-          const csvText = reader.result as string;
-          workbook = XLSX.read(csvText, { type: 'string' });
-        } else {
-          const arrayBuffer = reader.result as ArrayBuffer;
-          workbook = XLSX.read(arrayBuffer, { type: 'array' });
-        }
-
-        const firstSheetName = workbook.SheetNames[0];
-        const sheet = workbook.Sheets[firstSheetName];
-        const rows: any[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-        this.parseBulkRows(rows);
-      } catch (err) {
-        console.error(err);
-        this.bulkMensaje = 'Error al leer el archivo. Usa un archivo válido .xlsx, .xls o .csv.';
+    this.genesysService.asignarCodigoDeConclusionACola(this.queueId, this.codeId).subscribe({
+      next: () => {
+        this.asignando = false;
+        this.mostrarAlerta('success', 'Asignado', 'Código asignado exitosamente.');
+      },
+      error: () => {
+        this.asignando = false;
+        this.mostrarAlerta('error', 'Error', 'No se pudo asignar.');
       }
-    };
-
-    if (file.name.toLowerCase().endsWith('.csv')) {
-      reader.readAsText(file);
-    } else {
-      reader.readAsArrayBuffer(file);
-    }
-  }
-
-  parseBulkRows(rows: any[]) {
-    if (!rows.length) {
-      this.bulkMensaje = 'El archivo no contiene filas válidas.';
-      return;
-    }
-
-    this.bulkAssignments = rows.map((row, index) => {
-      const queueId = this.getValue(row, ['queueid', 'colaid', 'queue_id', 'cola_id', 'id', 'queue']);
-      const wrapUpCodeId = this.getValue(row, ['wrapupcodeid', 'codeid', 'codigo', 'wrapupcode', 'wrap_up_code_id', 'code_id', 'codigo_id']);
-      return {
-        queueId: queueId || '',
-        wrapUpCodeId: wrapUpCodeId || '',
-        status: '',
-        error: '',
-        row: index + 1
-      };
     });
-
-    if (!this.bulkAssignments.length) {
-      this.bulkMensaje = 'No se detectaron filas con columnas válidas.';
-      return;
-    }
-
-    this.bulkMensaje = 'Archivo cargado. Verifica los valores antes de iniciar la asignación masiva.';
   }
 
-  getValue(row: any, candidates: string[]): string {
-    for (const key of Object.keys(row)) {
-      const normalized = key.toString().trim().toLowerCase();
-      if (candidates.includes(normalized)) {
-        return String(row[key]).trim();
-      }
-    }
-    return '';
-  }
-
-  async asignarMasivo() {
-    if (!this.bulkAssignments.length) {
-      this.bulkMensaje = 'Primero carga un archivo y revisa los datos.';
-      return;
-    }
-
-    this.bulkCancelRequested = false;
-    this.cancelandoMasivo = false;
-    this.asignandoMasivo = true;
-    this.bulkMensaje = null;
-
-    for (const item of this.bulkAssignments) {
-      if (this.bulkCancelRequested) {
-        item.status = 'Cancelado';
-        item.error = 'Operación cancelada por el usuario.';
-        break;
-      }
-
-      if (!item.queueId || !item.wrapUpCodeId) {
-        item.status = 'Error';
-        item.error = 'Falta queueId o wrapUpCodeId en esta fila.';
-        continue;
-      }
-
-      item.status = 'Asignando...';
-      await new Promise<void>((resolve) => {
-        this.bulkAsignacionResolver = resolve;
-        this.bulkAsignacionSubscription = this.genesysService.asignarCodigoDeConclusionACola(item.queueId, item.wrapUpCodeId)
-          .subscribe({
-            next: () => {
-              item.status = 'OK';
-              resolve();
-            },
-            error: (err) => {
-              console.error(err);
-              item.status = 'Error';
-              item.error = err?.message || 'Error en la solicitud';
-              resolve();
-            }
-          });
-      });
-
-      this.bulkAsignacionSubscription = null;
-      this.bulkAsignacionResolver = null;
-
-      if (this.bulkCancelRequested) {
-        item.status = 'Cancelado';
-        item.error = 'Operación cancelada por el usuario.';
-        break;
-      }
-    }
-
-    this.asignandoMasivo = false;
-    this.bulkMensaje = this.bulkCancelRequested
-      ? 'Asignación masiva cancelada.'
-      : 'Proceso masivo finalizado. Revisa el estado de cada fila.';
-  }
-
-  cancelarAsignacionMasiva() {
-    if (!this.asignandoMasivo) {
-      return;
-    }
-
-    this.bulkCancelRequested = true;
-    this.cancelandoMasivo = true;
-    this.bulkAsignacionSubscription?.unsubscribe();
-    this.bulkAsignacionSubscription = null;
-    this.bulkAsignacionResolver?.();
-    this.bulkAsignacionResolver = null;
-    this.asignandoMasivo = false;
-    this.bulkMensaje = 'Cancelando asignación masiva...';
+  descargarPlantilla() {
+    const ws = XLSX.utils.json_to_sheet([{ name: 'EJEMPLO_CODIGO', division: 'ID_DIVISION' }]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Plantilla');
+    XLSX.writeFile(wb, 'plantilla_codigos.xlsx');
   }
 }

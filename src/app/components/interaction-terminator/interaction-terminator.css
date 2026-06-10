@@ -1,0 +1,14 @@
+.row-layout {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 20px; /* Separación interna para que no toque los bordes del navegador */
+  box-sizing: border-box; /* Asegura que el padding no rompa el ancho total */
+}
+
+.row-layout .asignacion-codigos-container {
+  flex: 1 1 45%; 
+  min-width: 320px;
+  box-sizing: border-box;
+}

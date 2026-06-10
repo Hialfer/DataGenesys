@@ -1,0 +1,120 @@
+<div class="row-layout">
+  
+  <div class="asignacion-codigos-container">
+    <div class="panel-header">
+      <h3 style="color: var(--text-main); margin: 0;">Desconexión Individual</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 4px 0 0 0;">
+        Introduce el ID único de la conversación de Genesys Cloud para terminarla inmediatamente.
+      </p>
+    </div>
+
+    <div class="formulario">
+      <label for="singleId">
+        Conversation ID
+        <input 
+          type="text" 
+          id="singleId" 
+          [(ngModel)]="singleConversationId" 
+          placeholder="ej: 12345678-abcd-1234-abcd-123456789abc"
+          [disabled]="isProcessing"
+        >
+      </label>
+
+      <button 
+        type="button"
+        (click)="disconnectSingle()"
+        [disabled]="isProcessing || !singleConversationId.trim()"
+        [style.opacity]="(isProcessing || !singleConversationId.trim()) ? 0.5 : 1"
+      >
+        Desconectar Interacción
+      </button>
+    </div>
+  </div>
+
+  <div class="asignacion-codigos-container">
+    <div class="panel-header">
+      <h3 style="color: var(--text-main); margin: 0;">Desconexión Masiva (.CSV)</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 4px 0 0 0;">
+        Carga un archivo plano que contenga un ID de conversación por línea.
+      </p>
+    </div>
+
+    <div class="formulario">
+      <label for="fileUpload">
+        Seleccionar Archivo CSV
+        <input 
+          type="file" 
+          id="fileUpload"
+          accept=".csv, .txt" 
+          (change)="onFileSelected($event)"
+          [disabled]="isProcessing"
+        >
+      </label>
+
+      <div class="mensaje" *ngIf="bulkInteractions.length > 0">
+        <span style="font-weight: 600; color: var(--accent);">
+          Interacciones cargadas: {{ bulkInteractions.length }}
+        </span>
+        
+        <div style="display: flex; gap: 12px; margin-top: 12px;">
+          <button 
+            type="button"
+            (click)="processBulkDisconnect()" 
+            [disabled]="isProcessing"
+          >
+            Iniciar Proceso
+          </button>
+          <button 
+            type="button"
+            (click)="clearBulkList()" 
+            [disabled]="isProcessing"
+            style="background: #21262d; color: #c9d1d9; border: 1px solid var(--border);"
+          >
+            Limpiar Lista
+          </button>
+        </div>
+      </div>
+
+      <div class="mensaje" *ngIf="isProcessing || progress > 0" style="border-color: var(--accent-soft);">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+          <span>Procesando lote...</span>
+          <span style="color: var(--accent); font-weight: bold;">{{ progress }}%</span>
+        </div>
+        <div style="background: #161b22; border-radius: 8px; height: 10px; overflow: hidden; border: 1px solid var(--border);">
+          <div style="background: var(--accent); height: 100%; transition: width 0.2s ease;" [style.width.%]="progress"></div>
+        </div>
+      </div>
+
+      <div *ngIf="bulkInteractions.length > 0" style="max-height: 250px; overflow-y: auto; border-radius: 14px; border: 1px solid var(--border);">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+          <thead style="background: #161b22; color: var(--text-main); position: sticky; top: 0;">
+            <tr>
+              <th style="padding: 12px; border-bottom: 1px solid var(--border);">Conversation ID</th>
+              <th style="padding: 12px; border-bottom: 1px solid var(--border);">Estado</th>
+            </tr>
+          </thead>
+          <tbody style="color: var(--text-main); background: #0d1117;">
+            <tr *ngFor="let item of bulkInteractions" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 10px 12px;">
+                <code style="color: #ff7b72; font-size: 12px;">{{ item.conversationId }}</code>
+              </td>
+              <td style="padding: 10px 12px;">
+                <span [ngSwitch]="item.status">
+                  <span *ngSwitchCase="'Pendiente'" style="color: #e3b341;">● Pendiente</span>
+                  <span *ngSwitchCase="'Desconectando'" style="color: #58a6ff;">◌ Procesando...</span>
+                  <span *ngSwitchCase="'Completado'" style="color: #3fb950;">✔ Completado</span>
+                  <span *ngSwitchCase="'Error'" style="color: #f85149;">✘ Error</span>
+                </span>
+                <small *ngIf="item.errorDetails" style="display: block; color: #f85149; font-size: 11px; margin-top: 2px;">
+                  {{ item.errorDetails }}
+                </small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>

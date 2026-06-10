@@ -1,0 +1,36 @@
+<div class="reporte-container">
+  <h2>📊 Reporte Detallado de Colas</h2>
+  
+  <div class="actions">
+  <button (click)="generarReporte()" [disabled]="cargando" class="btn-primary">
+    {{ cargando ? 'Cargando...' : 'Actualizar Datos' }}
+  </button>
+  
+  <button (click)="descargarCSV()" *ngIf="datosCargados" class="btn-secondary">
+    📥 Descargar CSV
+  </button>
+</div>
+
+  <table *ngIf="datosCargados" class="table">
+    <thead>
+      <tr>
+        <th>Nombre Cola</th>
+        <th>División</th>
+        <th>Agentes</th>
+        <th>Modificada</th>
+        <th>Auto-Respuesta</th>
+        <th>Grabación</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let q of datosOperativos">
+        <td><strong>{{ q.nombre }}</strong></td>
+        <td>{{ q.division }}</td>
+        <td><span class="badge">{{ q.miembros }}</span></td>
+        <td>{{ q.fechaModificacion }}</td>
+        <td>{{ q.autoRespuesta }}</td>
+        <td>{{ q.configuracion }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
