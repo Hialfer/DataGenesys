@@ -38,12 +38,13 @@ export class AsignacionCodigosComponent implements OnInit {
     this.cargandoColas = true;
     this.genesysService.obtenerTodasLasColas().subscribe({
       next: (res: any[]) => {
-        this.colas = res;
+        // Al usar el proxy, 'res' ya llega directamente como el arreglo mapeado desglosado
+        this.colas = Array.isArray(res) ? res : [];
         this.cargandoColas = false;
       },
       error: () => {
         this.cargandoColas = false;
-        this.mostrarAlerta('error', 'Error', 'No se pudieron cargar las colas.');
+        this.mostrarAlerta('error', 'Error', 'No se pudieron cargar las colas desde el servidor.');
       }
     });
   }
@@ -60,10 +61,10 @@ export class AsignacionCodigosComponent implements OnInit {
         if (result.isConfirmed) {
           try {
             await firstValueFrom(this.genesysService.crearCodigoConclusion(this.nuevoCodigoNombre));
-            this.mostrarAlerta('success', 'Éxito', 'Código creado.');
+            this.mostrarAlerta('success', 'Éxito', 'Código creado exitosamente.');
             this.nuevoCodigoNombre = '';
-          } catch {
-            this.mostrarAlerta('error', 'Error', 'No se pudo crear el código.');
+          } catch (err) {
+            this.mostrarAlerta('error', 'Error', 'No se pudo crear el código a través del servidor.');
           }
         }
       });
@@ -77,44 +78,58 @@ export class AsignacionCodigosComponent implements OnInit {
   }
 
   private procesarArchivoMasivo(file: File) {
-  const reader = new FileReader();
+    const reader = new FileReader();
 
-  reader.onload = (e: any) => {
-    const workbook = XLSX.read(e.target.result, { type: 'binary' });
-    const data: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+    reader.onload = (e: any) => {
+      const workbook = XLSX.read(e.target.result, { type: 'binary' });
+      const data: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
 
-    // Usamos un contador para saber cuándo termina todo
-    let procesados = 0;
-    let total = data.filter(r => r.name).length;
+      let procesados = 0;
+      let total = data.filter(r => r.name).length;
 
-    data.forEach((row) => {
-      if (row.name) {
-        console.log(`Intentando enviar petición para: ${row.name}`); // <--- DEBUG: Mira esto en consola
-        
-        this.genesysService.crearCodigoConclusion(row.name, row.division).subscribe({
-          next: (res) => {
-            console.log(`Éxito en ${row.name}:`, res);
-            procesados++;
-            this.verificarFin(procesados, total);
-          },
-          error: (err) => {
-            console.error(`Error crítico en ${row.name}:`, err); // <--- DEBUG: Si falla, aquí verás por qué
-            procesados++;
-            this.verificarFin(procesados, total);
-          }
-        });
+      if (total === 0) {
+        this.mostrarAlerta('info', 'Información', 'No se encontraron registros válidos con la columna "name".');
+        return;
       }
-    });
-  };
-  reader.readAsBinaryString(file);
-}
 
-private verificarFin(actual: number, total: number) {
-  if (actual === total) {
-    Swal.close();
-    this.mostrarAlerta('success', 'Finalizado', `Se procesaron ${total} códigos.`);
+      Swal.fire({
+        title: 'Procesando...',
+        text: 'Creando códigos en Genesys Cloud masivamente.',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      data.forEach((row) => {
+        if (row.name) {
+          console.log(`Petición proxy para código masivo: ${row.name}`);
+          
+          this.genesysService.crearCodigoConclusion(row.name, row.division).subscribe({
+            next: (res) => {
+              console.log(`Éxito en proxy masivo para ${row.name}:`, res);
+              procesados++;
+              this.verificarFin(procesados, total);
+            },
+            error: (err) => {
+              console.error(`Error en proxy masivo para ${row.name}:`, err);
+              procesados++;
+              this.verificarFin(procesados, total);
+            }
+          });
+        }
+      });
+    };
+    reader.readAsBinaryString(file);
   }
-}
+
+  private verificarFin(actual: number, total: number) {
+    if (actual === total) {
+      Swal.close();
+      this.mostrarAlerta('success', 'Finalizado', `Se procesaron ${total} códigos desde el archivo.`);
+      this.archivoSeleccionado = null;
+    }
+  }
 
   asignarCodigo() {
     if (!this.queueId || !this.codeId) return;
@@ -122,11 +137,12 @@ private verificarFin(actual: number, total: number) {
     this.genesysService.asignarCodigoDeConclusionACola(this.queueId, this.codeId).subscribe({
       next: () => {
         this.asignando = false;
-        this.mostrarAlerta('success', 'Asignado', 'Código asignado exitosamente.');
+        this.mostrarAlerta('success', 'Asignado', 'Código asignado exitosamente a la cola.');
       },
-      error: () => {
+      error: (err) => {
         this.asignando = false;
-        this.mostrarAlerta('error', 'Error', 'No se pudo asignar.');
+        console.error(err);
+        this.mostrarAlerta('error', 'Error', 'No se pudo realizar la asignación en la cola seleccionada.');
       }
     });
   }

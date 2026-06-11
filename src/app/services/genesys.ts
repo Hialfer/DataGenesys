@@ -6,9 +6,12 @@ import { expand, map, reduce } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class GenesysService {
   private token: string = '';
-  public selectedHost: string = ''; // Esto contendrá el dominio, ej: 'sae1.pure.cloud'
+  public selectedHost: string = ''; 
   private authSubject = new BehaviorSubject<boolean>(false);
   authStatus$ = this.authSubject.asObservable();
+  
+  // URL de tu servidor local
+  private backendUrl = 'http://localhost:3001';
 
   constructor(private http: HttpClient) {
     const session = localStorage.getItem('genesys_session');
@@ -18,7 +21,6 @@ export class GenesysService {
     }
   }
 
-  // 🔥 URL Base dinámica: transforma 'sae1.pure.cloud' en 'https://api.sae1.pure.cloud'
   private getApiBaseUrl(): string {
     return `https://api.${this.selectedHost}`;
   }
@@ -29,14 +31,9 @@ export class GenesysService {
     this.authSubject.next(!!token);
   }
 
+  // Este método ahora debería llamar a tu servidor en lugar de a Genesys directamente
   autenticarDirecto(clientId: string, clientSecret: string, region: string): Observable<any> {
-    const url = `https://login.${region}/oauth/token`;
-    const body = 'grant_type=client_credentials';
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/x-www-form-urlencoded',
-      'Authorization': 'Basic ' + btoa(clientId + ':' + clientSecret)
-    });
-    return this.http.post(url, body, { headers });
+    return this.http.post(`${this.backendUrl}/api/autenticar`, { clientId, clientSecret, region });
   }
 
   getHeaders(): HttpHeaders {
@@ -50,18 +47,24 @@ export class GenesysService {
     return !!this.token && this.token.length > 0;
   }
 
-  // A partir de aquí, todos los métodos usan this.getApiBaseUrl()
-  obtenerTodasLasColas(): Observable<any[]> {
-    const url = `${this.getApiBaseUrl()}/api/v2/routing/queues?pageSize=100`;
-    return this.http.get<any>(url, { headers: this.getHeaders() }).pipe(
-      expand((res: any) => res.nextUri ? this.http.get<any>(this.getApiBaseUrl() + res.nextUri, { headers: this.getHeaders() }) : EMPTY),
-      map((res: any) => res.entities || []),
-      reduce((acc: any[], curr: any[]) => acc.concat(curr), [])
-    );
-  }
+ obtenerTodasLasColas(): Observable<any[]> {
+    // Aseguramos que los headers incluyan el token Y la región
+    const headers = new HttpHeaders({
+        'Authorization': `Bearer ${this.token}`,
+        'x-genesys-region': this.selectedHost // Ejemplo: 'mypurecloud.com'
+    });
 
+    return this.http.get<any[]>(`${this.backendUrl}/api/colas`, { headers });
+}
+
+  // --- EL RESTO DE TU LÓGICA SE MANTIENE IGUAL ---
+  
   createUser(name: string, email: string): Observable<any> {
-    return this.http.post(`${this.getApiBaseUrl()}/api/v2/users`, { name, email, state: 'active' }, { headers: this.getHeaders() });
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${this.token}`,
+      'x-genesys-region': this.selectedHost
+    });
+    return this.http.post(`${this.backendUrl}/api/users`, { name, email }, { headers });
   }
 
   assignRolesToUser(userId: string, roleIds: string[]): Observable<any> {
@@ -88,9 +91,17 @@ export class GenesysService {
     return this.http.get(`${this.getApiBaseUrl()}/api/v2/routing/queues?memberId=${encodeURIComponent(userId)}&pageSize=100`, { headers: this.getHeaders() });
   }
 
-  obtenerTelefonosWebRTC(): Observable<any> {
-    return this.http.get(`${this.getApiBaseUrl()}/api/v2/stations?pageSize=100&expand=site,user`, { headers: this.getHeaders() });
-  }
+  obtenerTelefonosWebRTC(): Observable<any[]> {
+    const headers = new HttpHeaders({
+        'Authorization': `Bearer ${this.token}`,
+        'x-genesys-region': this.selectedHost
+    });
+
+    // Ahora llamamos a nuestro proxy en lugar de a la API de Genesys
+    return this.http.get<any[]>(`${this.backendUrl}/api/telefonos`, { headers });
+ }
+
+  
 
   getSiteById(siteId: string): Observable<any> {
     return this.http.get(`${this.getApiBaseUrl()}/api/v2/locations/sites/${encodeURIComponent(siteId)}`, { headers: this.getHeaders() });
@@ -101,7 +112,16 @@ export class GenesysService {
   }
 
   asignarCodigoDeConclusionACola(queueId: string, wrapUpCodeId: string): Observable<any> {
-    return this.http.patch(`${this.getApiBaseUrl()}/api/v2/routing/queues/${queueId}`, { wrapUpCodes: [{ id: wrapUpCodeId }] }, { headers: this.getHeaders() });
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${this.token}`,
+      'x-genesys-region': this.selectedHost
+    });
+    
+    // Llamada al proxy de Node usando la misma estructura que espera el backend
+    return this.http.put(`${this.backendUrl}/api/colas/${encodeURIComponent(queueId)}/codigos`, 
+      { wrapUpCodes: [{ id: wrapUpCodeId }] }, 
+      { headers }
+    );
   }
 
   obtenerEvaluaciones(startDate: string, endDate: string): Observable<any> {
@@ -112,30 +132,21 @@ export class GenesysService {
   }
 
   copyPermissionsFromMirror(mirrorUserId: string, targetUserId: string): Observable<any> {
-    return forkJoin({ roles: this.getUserRoles(mirrorUserId), groups: this.getUserGroups(mirrorUserId), queues: this.getUserQueues(mirrorUserId) }).pipe(
-      switchMap((result: any) => {
-        const roleIds: string[] = (result.roles?.entities || []).map((r: any) => r.id);
-        const groupIds: string[] = (result.groups?.entities || []).map((g: any) => g.id);
-        const queueIds: string[] = (result.queues?.entities || []).map((q: any) => q.id);
-        const tasks: Observable<any>[] = [];
-        if (roleIds.length) tasks.push(this.assignRolesToUser(targetUserId, roleIds));
-        if (groupIds.length) tasks.push(forkJoin(groupIds.map((gId: string) => this.addUserToGroup(gId, targetUserId))));
-        if (queueIds.length) tasks.push(forkJoin(queueIds.map((qId: string) => this.addUserToQueue(qId, targetUserId))));
-        return tasks.length ? forkJoin(tasks) : of([]);
-      })
-    );
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${this.token}`,
+      'x-genesys-region': this.selectedHost
+    });
+    return this.http.post(`${this.backendUrl}/api/users/clone-permissions`, { mirrorUserId, targetUserId }, { headers });
   }
 
   ejecutarDesconexionInteraccion(conversationId: string): Observable<any> {
-    return this.http.get(`${this.getApiBaseUrl()}/api/v2/conversations/${encodeURIComponent(conversationId)}`, { headers: this.getHeaders() }).pipe(
-      switchMap((conv: any) => {
-        const target = conv.participants.find((p: any) => p.purpose === 'agent' || p.purpose === 'user') || conv.participants[0];
-        let mediaType = target.emails?.length ? 'emails' : 'call';
-        return mediaType === 'emails' 
-          ? this.http.patch(`${this.getApiBaseUrl()}/api/v2/conversations/emails/${encodeURIComponent(conversationId)}`, { state: 'disconnected' }, { headers: this.getHeaders() })
-          : this.http.patch(`${this.getApiBaseUrl()}/api/v2/conversations/${encodeURIComponent(conversationId)}/participants/${encodeURIComponent(target.id)}`, { [mediaType === 'emails' ? 'email' : mediaType]: { state: 'disconnected' } }, { headers: this.getHeaders() });
-      })
-    );
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${this.token}`,
+      'x-genesys-region': this.selectedHost
+    });
+
+    // Delegamos toda la lógica pesada e inspección de participantes a nuestro server.js
+    return this.http.post(`${this.backendUrl}/api/conversations/${encodeURIComponent(conversationId)}/disconnect`, {}, { headers });
   }
 
   listarCodigosConclusion(): Observable<any[]> {
@@ -147,29 +158,30 @@ export class GenesysService {
   }
 
   crearCodigoConclusion(name: string, divisionId?: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${this.token}`,
+      'x-genesys-region': this.selectedHost
+    });
+
     const body: any = { name };
     if (divisionId) body.divisionId = divisionId;
-    return this.http.post(`${this.getApiBaseUrl()}/api/v2/routing/wrapupcodes`, body, { headers: this.getHeaders() });
+
+    return this.http.post(`${this.backendUrl}/api/codigos`, body, { headers });
   }
 
-  // Agregar esto a tu genesys.service.ts
-obtenerMetricasCola(queueId: string): Observable<any> {
-  const url = `${this.getApiBaseUrl()}/api/v2/analytics/queues/observations/query`;
-  const body = {
-    "filter": { "type": "and", "predicates": [{ "type": "dimension", "dimension": "queueId", "value": queueId }] }
-  };
-  return this.http.post(url, body, { headers: this.getHeaders() });
-}
+  obtenerMetricasCola(queueId: string): Observable<any> {
+    const url = `${this.getApiBaseUrl()}/api/v2/analytics/queues/observations/query`;
+    const body = {
+      "filter": { "type": "and", "predicates": [{ "type": "dimension", "dimension": "queueId", "value": queueId }] }
+    };
+    return this.http.post(url, body, { headers: this.getHeaders() });
+  }
 
-// Agregar a tu GenesysService
-listarFlujos(): Observable<any> {
-  // pageSize=100 para traer todos los flujos activos
-  return this.http.get(`${this.getApiBaseUrl()}/api/v2/flows?pageSize=100`, { headers: this.getHeaders() });
-}
+  listarFlujos(): Observable<any> {
+    return this.http.get(`${this.getApiBaseUrl()}/api/v2/flows?pageSize=100`, { headers: this.getHeaders() });
+  }
 
-obtenerDetalleFlujo(id: string): Observable<any> {
-    // Esto asegura que use siempre el token vigente del servicio
+  obtenerDetalleFlujo(id: string): Observable<any> {
     return this.http.get(`${this.getApiBaseUrl()}/api/v2/flows/${id}`, { headers: this.getHeaders() });
   }
-
 }

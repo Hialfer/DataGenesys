@@ -47,26 +47,27 @@ get estaAutenticado(): boolean {
     this.paginaActual = 1;
     this.consultaTelefonosSubscription = this.genesysService.obtenerTelefonosWebRTC().subscribe({
       next: (res) => {
-        const estaciones = res.entities || [];
-        this.telefonos = estaciones
-          .filter((est: any) => est.type && est.type.toLowerCase().includes('webrtc'))
-          .map((est: any) => ({
-            id: est.id,
-            name: est.name || est.extension || 'Sin nombre',
-            assignedUser: this.getAssignedUserName(est),
-            siteName: this.getSiteName(est),
-            type: est.type || 'N/A',
-            raw: est,
-            resolvedAssignedUser: undefined,
-            resolvedSiteName: undefined,
-            userId: this.extractUserId(est),
-            siteId: this.extractSiteId(est)
-          }));
+  // Como res ya es el arreglo de teléfonos (directamente), úsalo así:
+  const estaciones = Array.isArray(res) ? res : []; 
+  this.telefonos = estaciones
+    .filter((est: any) => est.type && est.type.toLowerCase().includes('webrtc'))
+    .map((est: any) => ({
+      id: est.id,
+      name: est.name || est.extension || 'Sin nombre',
+      assignedUser: this.getAssignedUserName(est),
+      siteName: this.getSiteName(est),
+      type: est.type || 'N/A',
+      raw: est,
+      resolvedAssignedUser: undefined,
+      resolvedSiteName: undefined,
+      userId: this.extractUserId(est),
+      siteId: this.extractSiteId(est)
+    }));
 
-        this.resolveMissingPhoneDetails();
-        this.cargando = false;
-        this.consultaTelefonosSubscription = null;
-      },
+  this.resolveMissingPhoneDetails();
+  this.cargando = false;
+  this.consultaTelefonosSubscription = null;
+},
       error: (err) => {
         console.error(err);
         this.cargando = false;

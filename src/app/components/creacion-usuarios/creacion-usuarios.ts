@@ -47,13 +47,25 @@ export class CreacionUsuariosComponent {
     this.mensaje = null;
 
     try {
+      // 1. Crear el usuario espejo en Genesys Cloud pasando por el Proxy
       const mirror = await firstValueFrom(this.genesysService.createUser(this.mirrorName, this.mirrorEmail));
+      
+      // 2. Crear el usuario objetivo principal pasando por el Proxy
       const user = await firstValueFrom(this.genesysService.createUser(this.name, this.email));
+      
+      // 3. Ejecutar la clonación masiva de perfiles en el backend
       await firstValueFrom(this.genesysService.copyPermissionsFromMirror(mirror.id, user.id));
-      this.mensaje = `Usuario '${this.name}' creado correctamente junto con el espejo '${this.mirrorName}'.`;
+      
+      this.mensaje = `Usuario '${this.name}' creado correctamente junto con el espejo '${this.mirrorName}' y sus respectivos permisos.`;
+      
+      // Limpieza de campos de control individuales
+      this.name = '';
+      this.email = '';
+      this.mirrorName = '';
+      this.mirrorEmail = '';
     } catch (error: any) {
       console.error(error);
-      this.mensaje = error?.message || 'Error al crear usuarios. Revisa la consola.';
+      this.mensaje = error?.error?.message || error?.message || 'Error al crear usuarios a través del servidor.';
     } finally {
       this.creando = false;
     }
@@ -90,7 +102,7 @@ export class CreacionUsuariosComponent {
         this.parseBulkRows(rows);
       } catch (err) {
         console.error(err);
-        this.bulkMensaje = 'Error al leer el archivo. Usa un .xlsx, .xls o .csv válido.';
+        this.bulkMensaje = 'Error al leer el archivo de datos. Asegúrate de usar un .xlsx, .xls o .csv válido.';
       }
     };
 
@@ -120,11 +132,11 @@ export class CreacionUsuariosComponent {
     this.bulkItems = this.bulkItems.filter(item => item.name || item.email || item.mirrorName || item.mirrorEmail);
 
     if (!this.bulkItems.length) {
-      this.bulkMensaje = 'No se detectaron columnas válidas en el archivo.';
+      this.bulkMensaje = 'No se detectaron columnas legibles estructuradas en el archivo cargado.';
       return;
     }
 
-    this.bulkMensaje = 'Archivo cargado. Revisa las filas antes de procesar.';
+    this.bulkMensaje = 'Archivo de usuarios cargado correctamente. Revisa el listado antes de procesar.';
   }
 
   getValue(row: any, candidates: string[]): string {
@@ -139,7 +151,7 @@ export class CreacionUsuariosComponent {
 
   async crearMasivo() {
     if (!this.bulkItems.length) {
-      this.bulkMensaje = 'Carga un archivo con usuarios antes de iniciar el proceso masivo.';
+      this.bulkMensaje = 'Carga un archivo compatible con usuarios estructurados antes de iniciar.';
       return;
     }
 
@@ -152,23 +164,30 @@ export class CreacionUsuariosComponent {
 
       if (!item.name || !item.email || !item.mirrorName || !item.mirrorEmail) {
         item.status = 'Error';
-        item.error = 'Faltan campos obligatorios en esta fila.';
+        item.error = 'Campos estructurales obligatorios ausentes en la fila.';
         continue;
       }
 
       try {
+        // 1. Crear espejo a través del proxy
         const mirror = await firstValueFrom(this.genesysService.createUser(item.mirrorName, item.mirrorEmail));
+        
+        // 2. Crear usuario principal a través del proxy
         const user = await firstValueFrom(this.genesysService.createUser(item.name, item.email));
+        
+        // 3. Ejecutar clonación en lote en el servidor Node.js
         await firstValueFrom(this.genesysService.copyPermissionsFromMirror(mirror.id, user.id));
+        
         item.status = 'Creado';
       } catch (err: any) {
         console.error(err);
         item.status = 'Error';
-        item.error = err?.message || 'Error al procesar esta fila';
+        // Extrae el mensaje de error nativo arrojado por el proxy o la API de Genesys
+        item.error = err?.error?.message || err?.message || 'Fallo de procesamiento proxy';
       }
     }
 
     this.creandoMasivo = false;
-    this.bulkMensaje = 'Proceso masivo completado. Revisa el estado de cada fila.';
+    this.bulkMensaje = 'Proceso de aprovisionamiento masivo completado. Evalúa las celdas de respuesta.';
   }
 }

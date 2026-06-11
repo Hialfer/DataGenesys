@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GenesysService } from '../../services/genesys'; 
 import { firstValueFrom } from 'rxjs';
-import Swal from 'sweetalert2'; // <-- IMPORTAMOS SWEETALERT2
+import Swal from 'sweetalert2';
 
 interface InteractionItem {
   conversationId: string;
@@ -35,7 +35,7 @@ export class InteractionTerminatorComponent {
       Swal.fire({
         icon: 'warning',
         title: 'No autenticado',
-        text: 'Debes estar autenticado en Genesys antes de realizar esta acción.',
+        text: 'Debes estar autenticado en la plataforma antes de realizar esta acción.',
         confirmButtonColor: '#3085d6'
       });
       return;
@@ -51,10 +51,9 @@ export class InteractionTerminatorComponent {
       return;
     }
 
-    // Confirmación asíncrona moderna con SweetAlert2
     Swal.fire({
       title: '¿Estás seguro?',
-      text: `¿Deseas desconectar la interacción ${this.singleConversationId}?`,
+      text: `¿Deseas desconectar de inmediato la interacción ${this.singleConversationId}?`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#d33',
@@ -63,22 +62,31 @@ export class InteractionTerminatorComponent {
       cancelButtonText: 'Cancelar'
     }).then((result) => {
       if (result.isConfirmed) {
-        this.executeDisconnect(this.singleConversationId).then(
+        Swal.fire({
+          title: 'Procesando...',
+          text: 'Enviando comando de desconexión al servidor proxy.',
+          allowOutsideClick: false,
+          didOpen: () => { Swal.showLoading(); }
+        });
+
+        this.executeDisconnect(this.singleConversationId.trim()).then(
           () => {
             Swal.fire({
               icon: 'success',
               title: 'Desconectado',
-              text: `Interacción ${this.singleConversationId} desconectada con éxito.`,
+              text: `Interacción ${this.singleConversationId} finalizada con éxito.`,
               timer: 2000,
               showConfirmButton: false
             });
             this.singleConversationId = '';
           },
           (error) => {
+            console.error(error);
+            const msg = error?.error?.message || error?.message || 'Error desconocido';
             Swal.fire({
               icon: 'error',
               title: 'Error al desconectar',
-              text: String(error)
+              text: `No se pudo finalizar la interacción: ${msg}`
             });
           }
         );
@@ -107,6 +115,7 @@ export class InteractionTerminatorComponent {
       const cleanLine = line.trim();
       if (!cleanLine) return;
 
+      // Omitir cabecera si existe
       if (index === 0 && (cleanLine.toLowerCase().includes('id') || cleanLine.toLowerCase().includes('conversation'))) {
         return;
       }
@@ -123,8 +132,8 @@ export class InteractionTerminatorComponent {
     if (this.bulkInteractions.length === 0) {
       Swal.fire({
         icon: 'error',
-        title: 'Archivo vacío o inválido',
-        text: 'No se encontraron IDs válidos en el archivo.'
+        title: 'Archivo inválido',
+        text: 'No se localizaron registros estructurados legibles en el documento.'
       });
     }
   }
@@ -134,17 +143,16 @@ export class InteractionTerminatorComponent {
       Swal.fire({
         icon: 'warning',
         title: 'No autenticado',
-        text: 'Debes estar autenticado en Genesys antes de iniciar el proceso masivo.'
+        text: 'Debes estar autenticado en la plataforma antes de iniciar el proceso masivo.'
       });
       return;
     }
 
     if (this.bulkInteractions.length === 0) return;
     
-    // Confirmación Masiva
     const confirmacion = await Swal.fire({
       title: '¿Iniciar proceso masivo?',
-      text: `¿Proceder con la desconexión masiva de ${this.bulkInteractions.length} interacciones?`,
+      text: `¿Proceder con el cierre forzado de ${this.bulkInteractions.length} interacciones simultáneas?`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d33',
@@ -169,9 +177,11 @@ export class InteractionTerminatorComponent {
         item.status = 'Completado';
       } catch (error: any) {
         item.status = 'Error';
-        
-        if (error?.error && typeof error.error === 'object') {
-          item.errorDetails = error.error.message || error.error.code || JSON.stringify(error.error);
+        // Mapeo exhaustivo de errores provenientes del backend proxy
+        if (error?.error?.error?.message) {
+          item.errorDetails = error.error.error.message;
+        } else if (error?.error?.message) {
+          item.errorDetails = error.error.message;
         } else if (error?.message) {
           item.errorDetails = error.message;
         } else {
@@ -187,11 +197,10 @@ export class InteractionTerminatorComponent {
     this.isProcessing = false;
     this.cdr.detectChanges(); 
 
-    // Alerta de finalización limpia y asíncrona
     Swal.fire({
       icon: 'success',
-      title: 'Proceso finalizado',
-      text: `Se procesaron las ${this.bulkInteractions.length} interacciones con éxito.`,
+      title: 'Proceso masivo finalizado',
+      text: `Concluido el barrido operativo. Se procesaron ${this.bulkInteractions.length} interacciones.`,
       confirmButtonColor: '#3085d6'
     });
   }
@@ -203,6 +212,7 @@ export class InteractionTerminatorComponent {
   }
 
   clearBulkList(): void {
+    if (this.isProcessing) return;
     this.bulkInteractions = [];
     this.progress = 0;
   }
