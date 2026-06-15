@@ -1,0 +1,66 @@
+<div class="facturacion-container">
+  <div class="filtros-container card">
+    <h3>Filtros de Búsqueda</h3>
+    <div class="filtros-grid">
+      <div class="filtro-item">
+        <label for="startDate">Fecha Inicio:</label>
+        <input type="date" id="startDate" [(ngModel)]="startDate" class="form-control">
+      </div>
+      <div class="filtro-item">
+        <label for="endDate">Fecha Fin:</label>
+        <input type="date" id="endDate" [(ngModel)]="endDate" class="form-control">
+      </div>
+      <div class="filtro-item btn-container">
+        <button (click)="consultarFacturacion()" [disabled]="loading" class="btn-primary">
+          {{ loading ? 'Consultando...' : 'Consultar Uso' }}
+        </button>
+      </div>
+    </div>
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Cargando datos de facturación desde Genesys Cloud...</p>
+  </div>
+
+  <div *ngIf="facturacionData" class="resultados-container card">
+    <h3>Resultados del Reporte</h3>
+    
+    <div class="info-general" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <p><strong>Report ID:</strong> {{ facturacionData.id }}</p>
+        <p><strong>Estado:</strong> {{ facturacionData.status }}</p>
+      </div>
+      <button (click)="descargarCSV()" class="btn-primary" style="background-color: #10b981; display: flex; align-items: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Descargar Reporte Completo (CSV)
+      </button>
+    </div>
+
+    <div *ngIf="facturacionData.usages && facturacionData.usages.length > 0; else sinResultados">
+      <table class="table-facturacion">
+        <thead>
+          <tr>
+            <th>Tipo de Licencia</th>
+            <th>Cantidad Utilizada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let usage of facturacionData.usages">
+            <td>{{ usage.name }}</td>
+            <td>{{ usage.resources ? usage.resources.length : 0 }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <ng-template #sinResultados>
+      <div class="no-data">
+        No se encontraron usos facturables en el rango de fechas seleccionado.
+      </div>
+    </ng-template>
+  </div>
+</div>

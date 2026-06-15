@@ -1,84 +1,129 @@
-<div class="creacion-usuarios-container">
-  <h3>Crear usuarios con usuario espejo</h3>
-  <p>Agrega un nuevo usuario y su espejo para copiar los mismos permisos, roles, colas y grupos.</p>
+<div class="creacion-grid">
+  
+  <!-- Panel 1: Creación Individual -->
+  <section class="panel-section glass-panel">
+    <h3>
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="section-icon"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="16" y1="11" x2="22" y2="11"></line></svg>
+      <span>Creación Individual</span>
+    </h3>
+    
+    <div class="formulario">
+      <div class="form-field">
+        <label>Nombre del Usuario Nuevo</label>
+        <input type="text" [(ngModel)]="name" placeholder="Ej. Juan Pérez" [disabled]="creando" />
+      </div>
 
-  <div class="formulario-individual">
-    <h4>Creación individual</h4>
-    <label>
-      Nombre del usuario:
-      <input type="text" [(ngModel)]="name" placeholder="Ej. Juan Pérez" />
-    </label>
+      <div class="form-field">
+        <label>Correo del Usuario Nuevo</label>
+        <input type="email" [(ngModel)]="email" placeholder="Ej. juan.perez@claro.com.co" [disabled]="creando" />
+      </div>
 
-    <label>
-      Correo del usuario:
-      <input type="email" [(ngModel)]="email" placeholder="Ej. juan@dominio.com" />
-    </label>
+      <div class="form-field">
+        <label>Nombre del Usuario Espejo (Referencia)</label>
+        <input type="text" [(ngModel)]="mirrorName" placeholder="Ej. Carlos Gómez" [disabled]="creando" />
+      </div>
 
-    <label>
-      Nombre del usuario espejo:
-      <input type="text" [(ngModel)]="mirrorName" placeholder="Ej. Espejo Juan" />
-    </label>
+      <div class="form-field">
+        <label>Correo del Usuario Espejo (Referencia)</label>
+        <input type="email" [(ngModel)]="mirrorEmail" placeholder="Ej. carlos.gomez@claro.com.co" [disabled]="creando" />
+      </div>
 
-    <label>
-      Correo del usuario espejo:
-      <input type="email" [(ngModel)]="mirrorEmail" placeholder="Ej. espejo@dominio.com" />
-    </label>
+      <button (click)="crearIndividual()" [disabled]="creando || !name || !email || !mirrorName || !mirrorEmail" class="btn-primary submit-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
+        {{ creando ? 'Procesando...' : 'Crear Usuario con Espejo' }}
+      </button>
 
-    <button (click)="crearIndividual()" [disabled]="creando">
-      {{ creando ? 'Creando...' : 'Crear usuario con espejo' }}
-    </button>
-
-    <div *ngIf="mensaje" class="mensaje">
-      {{ mensaje }}
+      <div *ngIf="mensaje" class="status-message feedback-info">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <span>{{ mensaje }}</span>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="formulario-masivo">
-    <h4>Creación masiva</h4>
-    <p>Sube un archivo Excel o CSV con columnas: <strong>name, email, mirrorName, mirrorEmail</strong>.</p>
+  <!-- Panel 2: Creación Masiva -->
+  <section class="panel-section glass-panel">
+    <h3>
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="section-icon"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      <span>Creación Masiva</span>
+    </h3>
+    
+    <div class="formulario">
+      <div class="control-card upload-card">
+        <p class="card-desc">Carga una lista de usuarios en formato Excel o CSV. Las columnas requeridas son: <strong>name</strong>, <strong>email</strong>, <strong>mirrorName</strong>, <strong>mirrorEmail</strong>.</p>
+        
+        <div class="file-picker-container">
+          <input type="file" id="bulkUserFile" accept=".xls,.xlsx,.csv" (change)="onBulkFileSelected($event)" [disabled]="creandoMasivo" class="file-input-hidden" />
+          <label for="bulkUserFile" class="custom-file-upload">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            {{ bulkFileName ? bulkFileName : 'Seleccionar Archivo de Usuarios' }}
+          </label>
+        </div>
 
-    <label>
-      Archivo:
-      <input type="file" accept=".xls,.xlsx,.csv" (change)="onBulkFileSelected($event)" [disabled]="creandoMasivo || creando" />
-    </label>
+        <div *ngIf="bulkItems.length" class="bulk-stats">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          <span>Filas detectadas para procesamiento: <strong>{{ bulkItems.length }}</strong></span>
+        </div>
 
-    <div *ngIf="bulkFileName" class="bulk-info">
-      Archivo: {{ bulkFileName }} — filas detectadas: {{ bulkItems.length }}
+        <div class="bulk-buttons">
+          <button (click)="crearMasivo()" [disabled]="creandoMasivo || !bulkItems.length" class="btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 12 12 10 12"></polyline><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            {{ creandoMasivo ? 'Procesando lote...' : 'Crear Usuarios' }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="bulkMensaje" class="status-message feedback-info">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <span>{{ bulkMensaje }}</span>
+      </div>
     </div>
-
-    <button (click)="crearMasivo()" [disabled]="creandoMasivo || !bulkItems.length">
-      {{ creandoMasivo ? 'Procesando masivo...' : 'Crear usuarios masivos' }}
-    </button>
-
-    <div *ngIf="bulkMensaje" class="mensaje">
-      {{ bulkMensaje }}
-    </div>
-
-    <div *ngIf="bulkItems.length" class="bulk-preview">
-      <table>
-        <thead>
-          <tr>
-            <th>Fila</th>
-            <th>Nombre</th>
-            <th>Correo</th>
-            <th>Espejo</th>
-            <th>Correo espejo</th>
-            <th>Estado</th>
-            <th>Error</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of bulkItems">
-            <td>{{ item.row }}</td>
-            <td>{{ item.name || 'N/A' }}</td>
-            <td>{{ item.email || 'N/A' }}</td>
-            <td>{{ item.mirrorName || 'N/A' }}</td>
-            <td>{{ item.mirrorEmail || 'N/A' }}</td>
-            <td>{{ item.status || 'Pendiente' }}</td>
-            <td>{{ item.error || '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  </section>
 </div>
+
+<!-- Sección de Previsualización de Carga Masiva (Ocupa el ancho total) -->
+<section class="preview-section glass-panel" *ngIf="bulkItems.length" style="margin-top: 24px;">
+  <div class="preview-header">
+    <h3>
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="section-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>Previsualización del Lote</span>
+    </h3>
+  </div>
+
+  <div class="modern-table-container">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th style="width: 70px;">Fila</th>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Usuario Espejo</th>
+          <th>Correo Espejo</th>
+          <th>Estado</th>
+          <th>Detalles / Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of bulkItems">
+          <td>{{ item.row }}</td>
+          <td><strong style="color: var(--text-main);">{{ item.name || 'N/A' }}</strong></td>
+          <td><code>{{ item.email || 'N/A' }}</code></td>
+          <td>{{ item.mirrorName || 'N/A' }}</td>
+          <td><code>{{ item.mirrorEmail || 'N/A' }}</code></td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'badge-cyan': item.status === 'Pendiente' || !item.status,
+              'badge-purple': item.status === 'Creando...',
+              'badge-green': item.status === 'Creado' || item.status === 'Completado',
+              'badge-red': item.status === 'Error'
+            }">
+              {{ item.status || 'Pendiente' }}
+            </span>
+          </td>
+          <td [style.color]="item.status === 'Error' ? 'var(--error)' : 'var(--text-muted)'">
+            {{ item.error || '-' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

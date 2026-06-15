@@ -1,36 +1,57 @@
-<div class="card p-4" style="border: 1px solid #ddd; border-radius: 8px; padding: 20px; background: #ffffff;">
-  <h3 style="margin-top: 0; color: #333;">📦 Exportador de Flujos (Architect)</h3>
+<div class="exportador-card glass-panel">
+  <h2>
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="section-icon"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><polyline points="12 11 12 17 12 17"></polyline><polyline points="9 14 12 17 15 14"></polyline></svg>
+    <span>Exportador de Flujos (Architect)</span>
+  </h2>
   
-  <div style="margin-bottom: 15px;">
-    <label style="color: #333; font-weight: bold;">Selecciona el tipo de flujo:</label>
-    <select [(ngModel)]="tipoSeleccionado" class="form-control" style="width: 100%; padding: 8px; margin-top: 5px; color: #000; background: #fff;">
-      <option *ngFor="let t of tiposDisponibles" [value]="t">{{ t }}</option>
-    </select>
+  <div class="form-field select-field">
+    <label>Selecciona el tipo de flujo:</label>
+    <div class="select-wrapper">
+      <select [(ngModel)]="tipoSeleccionado">
+        <option *ngFor="let t of tiposDisponibles" [value]="t">{{ t }}</option>
+      </select>
+    </div>
   </div>
   
-  <button (click)="cargarListaFlujos()" [disabled]="cargando" class="btn btn-primary" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
-    {{ cargando ? 'Consultando...' : '1. Cargar lista de flujos' }}
-  </button>
-
-  <div *ngIf="listaFlujos.length > 0" class="mt-4" style="margin-top: 20px;">
-    <p style="color: #333;">Se encontraron <strong>{{ listaFlujos.length }}</strong> flujos.</p>
-    
-    <button (click)="descargarTodo()" [disabled]="cargando" class="btn btn-success" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
-       2. Descargar todos en un ZIP
+  <div class="main-actions">
+    <button (click)="cargarListaFlujos()" [disabled]="cargando" class="btn-primary">
+      <svg *ngIf="!cargando" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+      <svg *ngIf="cargando" class="spinner-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+      1. Cargar lista de flujos
     </button>
-    
-    <ul style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; margin-top: 15px; padding: 10px; background: #fdfdfd;">
-      <li *ngFor="let f of listaFlujos" style="display: flex; justify-content: space-between; align-items: center; list-style: none; border-bottom: 1px solid #eee; padding: 8px 0; color: #000; font-family: monospace;">
-        <span>{{ f.name }}</span>
-        <button class="btn btn-sm btn-info" (click)="descargarIndividual(f)" [disabled]="cargando" style="background-color: #17a2b8; color: white; border: none; padding: 4px 8px; cursor: pointer;">
-          Descargar
-        </button>
-      </li>
-    </ul>
   </div>
 
-  <input type="file" id="fileInput" (change)="onFileSelected($event)" accept=".yaml" style="display: none;">
-  <button class="btn btn-warning" (click)="triggerFileInput()" [disabled]="cargando" style="margin-top: 20px; padding: 10px 20px; background-color: #ffc107; border: none; border-radius: 4px; cursor: pointer;">
-    3. Importar archivo YAML editado
-  </button>
+  <div *ngIf="listaFlujos.length > 0" class="results-container">
+    <div class="results-info-row">
+      <p>Se encontraron <strong>{{ listaFlujos.length }}</strong> flujos de tipo <em>{{ tipoSeleccionado }}</em>.</p>
+      
+      <button (click)="descargarTodo()" [disabled]="cargando" class="btn-primary zip-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        2. Descargar todos (.ZIP)
+      </button>
+    </div>
+    
+    <div class="flow-list-wrapper">
+      <ul class="flow-list">
+        <li *ngFor="let f of listaFlujos">
+          <div class="flow-meta">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <span class="flow-name">{{ f.name }}</span>
+          </div>
+          <button class="btn-secondary btn-sm" (click)="descargarIndividual(f)" [disabled]="cargando">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Descargar
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="import-section">
+    <input type="file" id="fileInput" (change)="onFileSelected($event)" accept=".yaml" class="file-input-hidden">
+    <button class="btn-secondary import-btn" (click)="triggerFileInput()" [disabled]="cargando">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      3. Importar archivo YAML editado
+    </button>
+  </div>
 </div>

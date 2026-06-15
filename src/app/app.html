@@ -1,5 +1,8 @@
 <header>
-  <h1 style="margin: 0; font-size: 24px;">📊 DataGenesys Platform — Auditoría de Canales</h1>
+  <h1>
+    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="header-icon"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+    <span>DataGenesys Platform — Auditoría de Canales</span>
+  </h1>
 </header>
 
 <main class="app-layout">
@@ -10,84 +13,112 @@
   <section class="process-layout">
     <aside class="process-menu">
       <h2>Procesos</h2>
-      <p class="connection-note" *ngIf="!genesysService.isAutenticado()">Conéctate primero para activar los procesos.</p>
+      <p class="connection-note" *ngIf="!genesysService.isAutenticado()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align: middle; margin-right: 4px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        Conéctate primero para activar los procesos.
+      </p>
+      
       <button class="menu-item" [class.active]="selectedProcess === 'colas'" (click)="selectProcess('colas')" [disabled]="!canSelectColas">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
         Consultar Colas
       </button>
+      
       <button class="menu-item" [class.active]="selectedProcess === 'telefonos'" (click)="selectProcess('telefonos')" [disabled]="!canSelectTelefonos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
         Teléfonos WebRTC
       </button>
+      
       <button class="menu-item" [class.active]="selectedProcess === 'asignacion'" (click)="selectProcess('asignacion')" [disabled]="!canSelectTelefonos">
-        Asignar códigos de conclusión
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+        Asignar códigos
       </button>
+      
       <button class="menu-item" [class.active]="selectedProcess === 'usuarios'" (click)="selectProcess('usuarios')" [disabled]="!canSelectTelefonos">
-        Crear usuarios con espejo
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        Crear usuarios espejo
       </button>
+      
       <button class="menu-item" [class.active]="selectedProcess === 'terminator'" (click)="selectProcess('terminator')" [disabled]="!canSelectTelefonos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
         Terminar interacciones
       </button>
+      
       <button class="menu-item" [class.active]="selectedProcess === 'calidad'" (click)="selectProcess('calidad')" [disabled]="!canSelectTelefonos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
         Reporte operativo
       </button>
+      
       <button class="menu-item" [class.active]="selectedProcess === 'flujos'" (click)="selectProcess('flujos')" [disabled]="!canSelectTelefonos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><polyline points="12 11 12 17 12 17"></polyline><polyline points="9 14 12 17 15 14"></polyline></svg>
         Exportador de Flujos
+      </button>
+
+      <button class="menu-item" [class.active]="selectedProcess === 'facturacion'" (click)="selectProcess('facturacion')" [disabled]="!canSelectTelefonos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        Facturación y Licencias
       </button>
     </aside>
 
     <section class="process-content">
-      
       <div *ngIf="!genesysService.isAutenticado()" class="process-instructions">
-        <h2>Conéctate</h2>
-        <p>Los procesos están visibles pero inactivos. Debes seleccionar una Organización para activarlos.</p>
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent-strong)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <h2>Conéctate a Genesys</h2>
+        <p>Los procesos están inactivos. Debes cargar el archivo de credenciales para iniciar la auditoría y habilitar las herramientas.</p>
       </div>
       
       <div *ngIf="genesysService.isAutenticado() && !selectedProcess" class="process-instructions">
-        <h2>¡Conectado con éxito!</h2>
-        <p>Por favor, selecciona un proceso para comenzar a operar.</p>
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <h2>¡Conexión Exitosa!</h2>
+        <p>Selecciona un proceso del menú lateral para comenzar a auditar o gestionar los recursos de tu organización.</p>
       </div>
       
-      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'colas' && canSelectColas" class="process-instructions">
-        <h2>Consultar Colas</h2>
-        <p>Este proceso carga las colas activas desde Genesys Cloud y permite descargar un reporte CSV.</p>
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'colas' && canSelectColas" class="process-instructions" style="text-align: left; display: block; padding: 24px;">
+        <h2 style="font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px;">Consultar Colas</h2>
+        <p style="margin-bottom: 24px;">Carga la lista completa de colas activas en tu organización de Genesys Cloud y descárgalas en formato CSV.</p>
         <app-lista-colas></app-lista-colas>
       </div>
 
-      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'telefonos' && canSelectTelefonos" class="process-instructions">
-        <h2>Teléfonos WebRTC</h2>
-        <p>Este proceso carga los teléfonos WebRTC activos desde Genesys Cloud y permite exportar la lista.</p>
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'telefonos' && canSelectTelefonos" class="process-instructions" style="text-align: left; display: block; padding: 24px;">
+        <h2 style="font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px;">Teléfonos WebRTC</h2>
+        <p style="margin-bottom: 24px;">Audita y valida todos los terminales telefónicos WebRTC activos. Filtra los datos y expórtalos.</p>
         <app-lista-telefonos></app-lista-telefonos>
       </div>
 
-      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'asignacion' && canSelectTelefonos" class="process-instructions">
-        <h2>Asignar códigos de conclusión</h2>
-        <p>Selecciona la cola y asigna el ID del código de conclusión que deseas aplicar.</p>
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'asignacion' && canSelectTelefonos" class="process-instructions" style="text-align: left; display: block; padding: 24px;">
+        <h2 style="font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px;">Asignar códigos de conclusión</h2>
+        <p style="margin-bottom: 24px;">Asocia códigos de conclusión (wrap-up codes) a colas individuales o realiza una carga masiva mediante plantilla.</p>
         <app-asignacion-codigos></app-asignacion-codigos>
       </div>
 
-      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'usuarios' && canSelectTelefonos" class="process-instructions">
-        <h2>Crear usuarios</h2>
-        <p>Agrega usuarios nuevos y sus usuarios espejo para replicar permisos, roles, colas y grupos.</p>
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'usuarios' && canSelectTelefonos" class="process-instructions" style="text-align: left; display: block; padding: 24px;">
+        <h2 style="font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px;">Crear usuarios con espejo</h2>
+        <p style="margin-bottom: 24px;">Agrega cuentas nuevas clonando los roles, divisiones y colas asignados a un usuario de referencia (espejo).</p>
         <app-creacion-usuarios></app-creacion-usuarios>
       </div>
 
-      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'terminator' && canSelectTelefonos" class="process-instructions">
-        <h2>Terminar interacciones</h2>
-        <p style="margin-bottom: 20px;">Desconecta interacciones individuales o masivas desde Genesys Cloud.</p>
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'terminator' && canSelectTelefonos" class="process-instructions" style="text-align: left; display: block; padding: 24px;">
+        <h2 style="font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px;">Terminar interacciones</h2>
+        <p style="margin-bottom: 24px;">Desconecta interacciones o llamadas activas de forma forzada por ID individual o en lote usando archivos planos.</p>
         <app-interaction-terminator></app-interaction-terminator>
       </div>
 
-      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'calidad' && canSelectTelefonos" class="process-instructions">
-        <h2>Reporte operativo</h2>
-        <p>Genera reportes detallados sobre la calidad de las interacciones en Genesys Cloud.</p>
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'calidad' && canSelectTelefonos" class="process-instructions" style="text-align: left; display: block; padding: 24px;">
+        <h2 style="font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px;">Reporte operativo de colas</h2>
+        <p style="margin-bottom: 24px;">Analiza en tiempo real las estadísticas operativas, número de agentes, estados de auto-respuesta y grabación.</p>
         <app-reporte-operativo></app-reporte-operativo>
       </div>
 
-      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'flujos' && canSelectTelefonos" class="process-instructions">
-        <h2>Exportador de Flujos</h2>
-        <p>Descarga la configuración JSON de todos los flujos disponibles en la organización.</p>
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'flujos' && canSelectTelefonos" class="process-instructions" style="text-align: left; display: block; padding: 24px;">
+        <h2 style="font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px;">Exportador de Flujos (Architect)</h2>
+        <p style="margin-bottom: 24px;">Extrae la lógica y configuraciones completas de flujos del IVR de Genesys Cloud en formato ZIP.</p>
         <app-exportador-flujos></app-exportador-flujos>
       </div>
 
+      <div *ngIf="genesysService.isAutenticado() && selectedProcess === 'facturacion' && canSelectTelefonos" class="process-instructions" style="text-align: left; display: block; padding: 24px;">
+        <h2 style="font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 8px;">Uso de Licencias</h2>
+        <p style="margin-bottom: 24px;">Información de facturación relacionada con el uso de licencias y dispositivos en un periodo determinado.</p>
+        <app-facturacion-licencias></app-facturacion-licencias>
+      </div>
     </section>
   </section>
 </main>
@@ -95,29 +126,39 @@
 <footer class="app-footer">
   <div class="footer-content">
     <div class="footer-block">
-      <span class="footer-support">Soporte técnico</span>
+      <span class="footer-support">Soporte Técnico</span>
       <span class="footer-title">DataGenesys Platform</span>
-      <p>Soluciones de auditoría y gestión optimizada para Genesys Cloud.</p>
+      <p style="line-height: 1.6;">Soluciones avanzadas de auditoría, automatización y gestión optimizada para Genesys Cloud en Claro.</p>
     </div>
+    
     <div class="footer-block">
       <span class="footer-title">Desarrollado por</span>
-      <span>Hialmar Abjunta · ESMT</span>
-      <span>Genesys Cloud · Claro Colombia</span>
-      <span style="font-size: 0.8rem; margin-top: 5px;">Fecha: {{ currentDate }}</span>
+      <span style="display:flex; align-items:center; gap:8px;">Hialmar Abjunta · ESMT</span>
+      <span>Claro Colombia · Canales de Voz</span>
+      <span style="font-size: 0.8rem; margin-top: 5px; color: var(--text-muted);">Fecha: {{ currentDate }}</span>
     </div>
+    
     <div class="footer-block footer-contact">
       <span class="footer-title">Contacto</span>
-      <span>📍 Bogotá, Colombia</span>
-      <span>📞 +57 312 345 6789</span>
-      <span>🌐 <a href="https://www.esmt.com.co" target="_blank">www.esmt.com.co</a></span>
+      <span style="display:flex; align-items:center; gap:8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Bogotá, Colombia
+      </span>
+      <span style="display:flex; align-items:center; gap:8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        <a href="https://www.esmt.com.co" target="_blank">www.esmt.com.co</a>
+      </span>
     </div>
-    <div class="footer-block footer-social">
-      <span class="footer-title">Conecta</span>
+    
+    <div class="footer-block">
+      <span class="footer-title">Conectar</span>
       <a class="footer-link" href="https://wa.me/573123456789" target="_blank" rel="noreferrer">
-        <span>📱</span> WhatsApp
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+        WhatsApp Support
       </a>
       <a class="footer-link" href="https://www.linkedin.com/in/hialmar-abjunta" target="_blank" rel="noreferrer">
-        <span>🔗</span> LinkedIn
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+        LinkedIn Profile
       </a>
     </div>
   </div>

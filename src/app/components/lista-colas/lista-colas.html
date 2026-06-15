@@ -1,26 +1,41 @@
-<div class="acciones">
-  <button (click)="cargarColas()" [disabled]="cargando">
-    {{ cargando ? 'Obteniendo todas las páginas...' : 'Cargar todas las colas' }}
-  </button>
-  <button *ngIf="colas.length > 0" (click)="colas = []">Limpiar</button>
-  <button *ngIf="colas.length > 0" (click)="descargarCSV()">Descargar CSV Completo</button>
+<div class="table-control-card">
+  <div class="acciones">
+    <button (click)="cargarColas()" [disabled]="cargando" class="btn-primary">
+      <svg *ngIf="!cargando" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+      <svg *ngIf="cargando" class="spinner-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+      {{ cargando ? 'Obteniendo todas las páginas...' : 'Cargar todas las colas' }}
+    </button>
+    
+    <button *ngIf="colas.length > 0" (click)="colas = []" class="btn-secondary">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+      Limpiar
+    </button>
+    
+    <button *ngIf="colas.length > 0" (click)="descargarCSV()" class="btn-secondary">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      Descargar CSV Completo
+    </button>
+  </div>
+
+  <div *ngIf="colas.length > 0" class="contador-registros">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+    <span>Total de registros obtenidos: <strong>{{ colas.length }}</strong></span>
+  </div>
 </div>
 
-<div *ngIf="colas.length > 0" style="margin: 10px 0; font-weight: bold;">
-  Total de registros obtenidos: {{ colas.length }}
+<div class="modern-table-container" *ngIf="colas.length > 0">
+  <table class="modern-table">
+    <thead>
+      <tr>
+        <th>Nombre de la Cola</th>
+        <th>ID de Recurso</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let cola of colas">
+        <td><strong style="color: var(--text-main);">{{ cola.name }}</strong></td>
+        <td><code>{{ cola.id }}</code></td>
+      </tr>
+    </tbody>
+  </table>
 </div>
-
-<table *ngIf="colas.length > 0" border="1">
-  <thead>
-    <tr>
-      <th>Nombre</th>
-      <th>ID</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let cola of colas">
-      <td>{{ cola.name }}</td>
-      <td>{{ cola.id }}</td>
-    </tr>
-  </tbody>
-</table>

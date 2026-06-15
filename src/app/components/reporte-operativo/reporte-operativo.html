@@ -1,36 +1,71 @@
-<div class="reporte-container">
-  <h2>📊 Reporte Detallado de Colas</h2>
-  
-  <div class="actions">
-  <button (click)="generarReporte()" [disabled]="cargando" class="btn-primary">
-    {{ cargando ? 'Cargando...' : 'Actualizar Datos' }}
-  </button>
-  
-  <button (click)="descargarCSV()" *ngIf="datosCargados" class="btn-secondary">
-    📥 Descargar CSV
-  </button>
-</div>
+<div class="reporte-container glass-panel">
+  <div class="reporte-header">
+    <h2>
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="section-icon"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>Reporte Detallado de Colas</span>
+    </h2>
+    
+    <div class="actions">
+      <button (click)="generarReporte()" [disabled]="cargando" class="btn-primary">
+        <svg *ngIf="!cargando" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+        <svg *ngIf="cargando" class="spinner-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+        {{ cargando ? 'Cargando...' : 'Actualizar Datos' }}
+      </button>
+      
+      <button (click)="descargarCSV()" *ngIf="datosCargados" class="btn-secondary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Descargar CSV
+      </button>
+    </div>
+  </div>
 
-  <table *ngIf="datosCargados" class="table">
-    <thead>
-      <tr>
-        <th>Nombre Cola</th>
-        <th>División</th>
-        <th>Agentes</th>
-        <th>Modificada</th>
-        <th>Auto-Respuesta</th>
-        <th>Grabación</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let q of datosOperativos">
-        <td><strong>{{ q.nombre }}</strong></td>
-        <td>{{ q.division }}</td>
-        <td><span class="badge">{{ q.miembros }}</span></td>
-        <td>{{ q.fechaModificacion }}</td>
-        <td>{{ q.autoRespuesta }}</td>
-        <td>{{ q.configuracion }}</td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="modern-table-container" *ngIf="datosCargados">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th>Nombre Cola</th>
+          <th>División</th>
+          <th>Agentes Activos</th>
+          <th>Última Modificación</th>
+          <th>Auto-Respuesta</th>
+          <th>Grabación / Config</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let q of datosOperativos">
+          <td><strong style="color: var(--text-main);">{{ q.nombre }}</strong></td>
+          <td>{{ q.division }}</td>
+          <td>
+            <span class="badge badge-blue">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              {{ q.miembros }} agentes
+            </span>
+          </td>
+          <td><code>{{ q.fechaModificacion || 'N/A' }}</code></td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'badge-green': q.autoRespuesta === 'Sí' || q.autoRespuesta === 'Activo' || q.autoRespuesta === true,
+              'badge-grey': q.autoRespuesta === 'No' || q.autoRespuesta === 'Inactivo' || q.autoRespuesta === false
+            }">
+              {{ q.autoRespuesta }}
+            </span>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'badge-cyan': q.configuracion !== 'No configurado' && q.configuracion !== 'No',
+              'badge-grey': q.configuracion === 'No configurado' || q.configuracion === 'No'
+            }">
+              {{ q.configuracion }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="!datosCargados && !cargando">
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+    <h3>No hay datos disponibles</h3>
+    <p>Haz clic en "Actualizar Datos" para generar la auditoría de colas e indicadores operativos.</p>
+  </div>
 </div>

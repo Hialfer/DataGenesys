@@ -1,46 +1,136 @@
-.creacion-usuarios-container {
+.creacion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  width: 100%;
+}
+
+.panel-section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.section-icon {
+  stroke: var(--accent-strong);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+}
+
+.control-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.creacion-usuarios-container label {
-  display: block;
-  margin-bottom: 10px;
+.card-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
 }
 
-.creacion-usuarios-container input {
+.file-picker-container {
   width: 100%;
-  padding: 8px;
-  margin-top: 4px;
-  box-sizing: border-box;
 }
 
-.creacion-usuarios-container button {
-  margin-top: 10px;
+.bulk-buttons {
+  display: flex;
+  gap: 8px;
 }
 
-.bulk-preview {
-  margin-top: 16px;
-  overflow-x: auto;
+.bulk-buttons button {
+  flex: 1;
 }
 
-.bulk-preview table {
-  width: 100%;
-  border-collapse: collapse;
+.bulk-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--success);
+  background: var(--success-soft);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
 }
 
-.bulk-preview th,
-.bulk-preview td {
-  border: 1px solid #ddd;
-  padding: 6px 8px;
-  text-align: left;
+/* Status and feedback messages */
+.status-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  line-height: 1.4;
 }
 
-.bulk-info {
-  margin: 10px 0;
-  font-size: 14px;
+.feedback-info {
+  background: rgba(59, 130, 246, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  color: #a3c8ff;
 }
 
-.mensaje {
-  margin-top: 12px;
-  color: #2d3748;
+.feedback-info svg {
+  color: var(--accent-strong);
+  flex-shrink: 0;
+}
+
+/* Preview Section */
+.preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.preview-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+/* Badge red color override */
+.badge-red {
+  background: var(--error-soft);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.25);
 }

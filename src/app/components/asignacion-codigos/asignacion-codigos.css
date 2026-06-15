@@ -1,73 +1,122 @@
-.asignacion-codigos-container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  /* Usamos las variables de tu tema Dark */
-  background: var(--bg-card); 
-  border: 1px solid var(--border);
-  border-radius: 24px;
+.asignacion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  width: 100%;
 }
 
+.panel-section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.section-icon {
+  stroke: var(--accent-strong);
+}
+
+.control-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sub-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+  font-family: var(--font-body);
+}
+
+.card-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+}
+
+.inline-form input {
+  flex: 1;
+}
+
+.file-picker-container {
+  width: 100%;
+}
+
+.bulk-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bulk-buttons button {
+  flex: 1;
+}
+
+/* Form block in panel 2 */
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 20px;
 }
 
-.formulario label {
+.form-field {
   display: flex;
   flex-direction: column;
-  font-size: 14px;
-  /* Color de texto contrastante para fondos oscuros */
-  color: var(--text-main); 
-  font-weight: 500;
+  gap: 8px;
 }
 
-.formulario select,
-.formulario input {
-  margin-top: 8px;
-  padding: 12px 14px;
-  font-size: 14px;
-  /* Fondo oscuro para los inputs */
-  background: #0d1117; 
-  color: var(--text-main);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-.formulario select:focus,
-.formulario input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
-}
-
-/* IMPORTANTE: Estilo para las opciones */
-.formulario select option {
-  background: #161b22; /* Fondo oscuro para las opciones */
-  color: #ffffff;      /* Texto blanco para las opciones */
-  padding: 10px;
-}
-
-button {
-  border: none;
-  background: var(--accent); /* Usamos tu color de acento */
-  color: #000;              /* Texto oscuro sobre el acento si es muy claro, o blanco si es oscuro */
+.form-field label {
+  font-size: 0.9rem;
   font-weight: 600;
-  padding: 12px 18px;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  color: var(--text-muted);
 }
 
-.mensaje {
-  padding: 14px;
-  border-radius: 14px;
-  /* Fondo sutil para que el mensaje resalte */
-  background: rgba(255, 255, 255, 0.05); 
-  color: var(--text-main);
-  border: 1px solid var(--border);
+.select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.select-wrapper select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.select-wrapper::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid var(--text-muted);
+  pointer-events: none;
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
 }

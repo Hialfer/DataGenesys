@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, EMPTY, forkJoin, switchMap, of, BehaviorSubject } from 'rxjs';
 import { expand, map, reduce } from 'rxjs/operators';
@@ -183,5 +183,13 @@ export class GenesysService {
 
   obtenerDetalleFlujo(id: string): Observable<any> {
     return this.http.get(`${this.getApiBaseUrl()}/api/v2/flows/${id}`, { headers: this.getHeaders() });
+  }
+
+  obtenerFacturacionLicencias(startDate: string, endDate: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${this.token}`,
+      'x-genesys-region': this.selectedHost
+    });
+    return this.http.get<any>(`${this.backendUrl}/api/billing/usage`, { headers, params: { startDate, endDate } });
   }
 }

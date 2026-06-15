@@ -1,240 +1,172 @@
 .auth-card {
-  background: var(--bg-card); /* Fondo consistente */
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  padding: 28px;
-  color: var(--text-main);
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .auth-card h2 {
-  margin: 0;
-  font-size: 1.2rem;
-  color: #ffffff; /* Blanco puro para máxima importancia */
-  border-bottom: 2px solid var(--accent); /* Usamos el color de acento */
-  padding-bottom: 10px;
-  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+
+.title-icon {
+  stroke: var(--accent-strong);
 }
 
 .auth-body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-.auth-field {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.auth-field label {
-  color: var(--text-muted); /* Gris suave para etiquetas */
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.auth-select {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: #0d1117; /* Fondo oscuro específico para el input */
-  color: var(--text-main);
-  font-size: 0.96rem;
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-.auth-select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2); /* Sutil halo de acento */
-}
-
-.auth-select option {
-  background: var(--bg-card);
-  color: var(--text-main);
-}
-
-.auth-info {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.auth-info strong {
-  color: var(--text-main); /* Resalta sobre el texto mutado */
-}
-
-.auth-button {
-  background: var(--accent); /* Botón con el color principal */
-  color: #000; /* Texto oscuro sobre el acento para alto contraste */
-  border: none;
-  border-radius: 14px;
-  padding: 12px 24px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease;
-}
-
-.auth-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.1); /* Efecto de brillo al pasar el ratón */
-}
-
-.auth-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.auth-success {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #57d98b; /* Verde neón para éxito */
-  font-weight: 700;
-}
-
-.auth-debug {
-  margin-top: 22px;
-  padding: 18px;
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  font-family: 'monospace';
-  font-size: 0.85rem;
-  white-space: pre-wrap;
-
-  .action-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 5px;
-}
-
-.help-icon {
-  cursor: help;
-  font-size: 1.2rem;
-  color: #007bff;
-  border: 1px solid #007bff;
-  border-radius: 50%;
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
-}
-
-.help-icon:hover {
-  background-color: #007bff;
-  color: white;
-}
-
-.auth-container {
-  display: flex;
-  flex-direction: column;
-  gap: 15px; /* Mejora el espacio entre pasos */
-}
-
-.input-group, .file-action-group {
-  display: flex;
-  align-items: center;
-  gap: 10px; /* Espacio entre el input y el botón */
-}
-
-.file-action-group input {
-  flex: 1; /* Permite que el input ocupe el espacio disponible */
-}
-
-.help-icon {
-  cursor: help;
-  font-size: 1.1rem;
-  color: #007bff;
-  margin-left: 5px;
-}
-
-.auth-success {
-  color: #28a745;
-  font-weight: bold;
-  margin-top: 15px;
-}
-
-.auth-body {
-  display: flex;
-  flex-direction: column;
-  gap: 25px; /* Más aire entre los bloques principales */
+  gap: 16px;
 }
 
 .step-container {
   display: flex;
   flex-direction: column;
-  gap: 8px; /* Espacio entre el label y su control */
+  gap: 12px;
+}
+
+.file-label {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .file-action-group {
   display: flex;
   align-items: center;
-  gap: 15px; /* Espacio lateral entre elementos */
+  gap: 12px;
   flex-wrap: wrap;
 }
 
+.input-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+
+.file-input-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.custom-file-upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--border-accent);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 0.95rem;
+  width: 100%;
+  text-align: center;
+  transition: all 0.25s ease;
+}
+
+.custom-file-upload:hover {
+  background: rgba(59, 130, 246, 0.05);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
 .help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-strong);
   cursor: help;
-  font-size: 1.2rem;
-  color: #007bff;
-  transition: transform 0.2s;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  opacity: 0.75;
 }
 
 .help-icon:hover {
-  transform: scale(1.2); /* Efecto visual al pasar el mouse */
+  transform: scale(1.1);
+  opacity: 1;
 }
 
-/* Ajuste para el botón y el input */
-button.btn-secondary {
-  padding: 8px 16px;
-  cursor: pointer;
+.help-icon svg {
+  width: 20px;
+  height: 20px;
 }
 
-.auth-success {
-  margin-top: 20px;
-  padding: 10px;
-  background-color: rgba(40, 167, 69, 0.1);
-  border-radius: 4px;
-}
-
-.file-action-group {
+/* Success State Box */
+.auth-success-box {
+  background: rgba(16, 185, 129, 0.04);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
 
-.help-icon {
-  cursor: help;
-  font-size: 1.2em;
-  color: #007bff;
-  transition: transform 0.2s;
+.success-icon-wrapper {
+  background: rgba(16, 185, 129, 0.1);
+  border-radius: 50%;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(16, 185, 129, 0.2);
 }
 
-.help-icon:hover {
-  transform: scale(1.2);
+.success-info {
+  flex: 1;
+  min-width: 200px;
 }
 
-.auth-success-box {
-  background: #f8f9fa;
-  border: 1px solid #d1e7dd;
-  padding: 20px;
-  border-radius: 8px;
-  text-align: center;
+.success-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 2px;
 }
-.region-badge {
-  background: #0d6efd;
-  color: white;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.8em;
+
+.success-info h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
 }
+
+.badge-row {
+  display: flex;
+  gap: 8px;
+}
+
+/* Loading State Animation */
+.loading-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  padding: 8px 4px;
+}
+
+.spinner {
+  animation: rotate 1.5s linear infinite;
+  color: var(--accent-strong);
+}
+
+@keyframes rotate {
+  100% {
+    transform: rotate(360deg);
+  }
 }
